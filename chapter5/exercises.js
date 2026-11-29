@@ -1,3 +1,5 @@
+import { SCRIPTS as Scripts } from "./scripts.js";
+
 // chapter 5 workout
 
 // ===============================
@@ -149,3 +151,150 @@ console.log(
 
 // ===============================
 // dominant writing direction
+
+// a function that, computes the dominant writing direction in string of text
+// script.direction
+// ltr, rtl, ttb (top-to-bottom)
+
+// so, the string passed in might have different chars, belong to different scripts, eg: en, persian, arabic...
+
+// for a string containing::
+// 8 ltr chars/codes
+// 5 rtl chars
+// 2 ttb chars
+
+// dominant dir is => ltr
+
+// search code and return the boolean
+
+// find and return a script
+function search(scripts, code) {
+  // script.ranges
+  for (let script of scripts) {
+    const ranges = script.ranges;
+    // to, excluded
+    const found = ranges.some(([from, to]) => code >= from && code < to);
+
+    if (found) return script;
+  }
+  return null;
+}
+
+// console.log(search(Scripts, 121));
+
+// count chars based on direction
+function countCharsDir(text) {
+  const counts = []; // [{name, dir, count}]
+
+  // get each text char
+  for (let char of text) {
+    const code = char.codePointAt(0);
+    let dir = null;
+
+    //  console.log(code);
+    // search the code and get the script
+    const script = search(Scripts, code);
+    //  console.log(script.name);
+
+    // if script === undefined => set name = "none"
+    if (!script) {
+      dir = "none";
+    } else {
+      dir = script.direction;
+    }
+
+    // see if we already pushed the script name
+    //  we find by direction => so we increment count for direction => script.direction === "rtl" => {dir: "rtl", count: +1} goes up
+    const known = counts.find((obj) => obj.dir === dir);
+    //  console.log(known);
+
+    //  have not pushed yet
+    if (!known) {
+      // skip direction for {name: "none", dir: undefined, count: }
+      counts.push({ dir, count: 1 });
+    } else {
+      known.count++;
+    }
+  }
+
+  // only return scripts that we found, based on text chars
+  return counts.filter((el) => el.dir !== "none");
+}
+
+function writeDirection(str = "hello مرحبا") {
+  // find and count the char per script
+  // {name: "en", dir: "rtl", count: x}
+  const counts = countCharsDir(str);
+
+  // no script found
+  if (!counts.length) return null;
+
+  // dominant direction, simply: direction with more chars
+  let largest = counts[0];
+
+  for (let el of counts) {
+    // find larger
+    if (largest.count < el.count) {
+      largest = el;
+    }
+  }
+
+  // how many directions have the same count
+  let largestCount = 0;
+  counts.forEach((el) => {
+    if (el.count === largest.count) largestCount++;
+  });
+
+  // all directions have the same count
+  // more that two dir have the same count => we assume there is no dominants
+  if (largestCount > 1) return null;
+
+  // return script.direction , with highest count
+  return largest.dir;
+}
+
+const dominantDir = writeDirection();
+console.log(dominantDir);
+
+{
+  // go over string: "text" and search each char/unicode in scripts
+  // make an array of objects with count and so on: {name, dir, count}
+  function countChars(text) {
+    const counts = []; // [{name, dir, count}]
+
+    // get each text char
+    for (let char of text) {
+      const code = char.codePointAt(0);
+      let name = null;
+
+      //  console.log(code);
+      // search the code and get the script
+      const script = search(Scripts, code);
+      //  console.log(script.name);
+
+      // if script === undefined => set name = "none"
+      if (!script) {
+        name = "none";
+      } else {
+        name = script.name;
+      }
+
+      // see if we already pushed the script name
+      const known = counts.find((arr) => arr.name === name);
+      //  console.log(known);
+
+      //  have not pushed yet
+      if (!known) {
+        // skip direction for {name: "none", dir: undefined, count: }
+        counts.push({ name, dir: script?.direction, count: 1 });
+      } else {
+        known.count++;
+      }
+    }
+
+    // only return scripts that we found, based on text chars
+    return counts.filter((el) => el.name !== "none");
+  }
+  // const a = countChars("Hello مرحبا");
+  // console.log(a);
+}
