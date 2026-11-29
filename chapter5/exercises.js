@@ -82,5 +82,70 @@ loop(
 // ===============================
 // everything
 
+// write a func every()
+// returns true => when condition is true for every single array element
+// takes: an array, predicate func
+
+const a1 = [1, 2, 3, 4];
+const a2 = [1, -2, 3, 4];
+
+// version 1: using loop
+function every(
+  arr, // array
+  predicate, // condition for each element
+) {
+  for (let el of arr) {
+    // true passes, false: one element did no pass the test
+    if (!predicate(el)) {
+      // return false, even for one element
+      return false;
+    }
+  }
+
+  // empty array => return true (vacuous truth)
+  //   An empty array has no elements that violate the condition. Therefore, the statement is considered true.
+  return true;
+}
+
+console.log(every(a1, (el) => el > 0)); //true
+console.log(every(a2, (el) => el > 0)); //false
+console.log("==");
+console.log(every([], (el) => el > 0));
+
+// check if all elements are even
+console.log(
+  every([2, 4, 6, 8], (el) => {
+    return el % 2 === 0;
+  }),
+);
+
+{
+  // version 2: using .some() method
+
+  function every(arr, predicate) {
+    const res = arr.some((el) => {
+      // basically: if condition is true for all, we return all false
+      // then: if even predicate() is false for one element, some() returns true
+      const r = !predicate(el);
+      // console.log("-", r);
+      return r;
+    });
+
+    // if all false, we return true
+    return !res;
+  }
+
+  console.log("==");
+  console.log(every(a1, (el) => el > 0)); //true
+  console.log(every(a2, (el) => el > 0)); //false
+  console.log(every([], (el) => el > 0)); //false
+
+  console.log(
+    every([2, 4, 6, 8, 1], (el) => {
+      return el % 2 === 0;
+    }),
+  ); // false
+}
+
 // ===============================
 // dominant writing direction
