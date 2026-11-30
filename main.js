@@ -19,4 +19,7 @@
 // import * as l from "./chapter5/lesson1.js";
 // import * as l from "./chapter5/lesson2.js";
 
-import * as l from "./chapter5/exercises.js";
+// import * as l from "./chapter5/exercises.js";
+// import * as l from "./chapter6/lesson1.js";
+// import * as l from "./chapter6/lesson2.js";
+// import * as l from "./chapter6/lesson3.js";
