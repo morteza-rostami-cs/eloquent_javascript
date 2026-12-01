@@ -206,10 +206,11 @@ class Group {
   #values = [];
 
   get values() {
-    const jsonArr = JSON.stringify(this.#values);
+    //  const jsonArr = JSON.stringify(this.#values);
     // ok, we copied it, this is just for test!
     //  so, no one can change the underlying array
-    return JSON.parse(jsonArr);
+    //  return JSON.parse(jsonArr);
+    return [...this.#values]; // shallow copy for now
   }
 
   // check if value exists in array
@@ -248,6 +249,11 @@ class Group {
     }
     return group;
   }
+
+  // return an iterator
+  [Symbol.iterator]() {
+    return new GroupIterator(this.values);
+  }
 }
 
 const emp = new Group();
@@ -279,6 +285,49 @@ console.log(group.values);
 //===========================
 
 // iterable groups
+
+// hat means:
+// 1. A Group instance must have a [Symbol.iterator] method.
+// 2. Calling that method must return an iterator object.
+// 3. The iterator must have a next() method.
+// 4. Each call to next() must return an object containing:
+//    - value: the next group member.
+//    - done: whether iteration has finished.
+
+class GroupIterator {
+  constructor(iterable) {
+    this.iterable = iterable; // it is an array now
+    this.index = 0; // each next() call, increments this
+  }
+
+  next() {
+    // empty array
+    if (this.iterable.length === 0) return { done: true };
+
+    // if at the end of array
+    if (this.index >= this.iterable.length) return { done: true };
+
+    const value = this.iterable[this.index];
+    const it = { value, done: false };
+    this.index++; // next index
+    return it;
+  }
+}
+
+const ga = Group.from([1, 2, 3, 4]);
+
+// for (let el of ga) {
+//   console.log(el);
+// }
+
+const it = ga[Symbol.iterator]();
+console.log(it.next());
+
+const empty = new Group();
+console.log([...empty]); // []
+
+const oneMember = Group.from([1]);
+console.log([...oneMember]); // [1]
 
 //===========================
 //===========================
