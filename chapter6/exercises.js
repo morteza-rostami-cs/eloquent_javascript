@@ -178,3 +178,145 @@ console.log(c, d);
 console.log(new Vec(3, 4).length);
 console.log(new Vec(0, 5).length);
 console.log(new Vec(0, 0).length);
+
+//===========================
+// Group
+
+// write a class called, Group
+// similar to js Set()
+// Group , holds values, a value can be added only once, so:: no duplicate
+// our class, must support::
+// constructor, creates empty Group
+// add(value)
+// adding an existing value, should not create a duplicate
+// delete(value)
+// remove if value exists
+// if does not exists, do nothing
+
+// has(value)
+//if value exists, return true
+// else, return false
+
+// a method Group.from(iterable)
+// takes an iterable,
+// returns a new Group , with all the values
+// no duplicates
+
+class Group {
+  #values = [];
+
+  get values() {
+    const jsonArr = JSON.stringify(this.#values);
+    // ok, we copied it, this is just for test!
+    //  so, no one can change the underlying array
+    return JSON.parse(jsonArr);
+  }
+
+  // check if value exists in array
+  #exists(value) {
+    return this.#values.some((el) => el === value);
+  }
+
+  // add elements, reject duplicates
+  add(value) {
+    if (this.#exists(value)) return false;
+    this.#values.push(value);
+
+    return true; // success adding
+  }
+
+  delete(value) {
+    if (!this.#exists(value)) return false;
+
+    // find the index
+    const index = this.#values.indexOf(value);
+    if (index === -1) return false;
+    // remove 1 index
+    this.#values.splice(index, 1);
+    return true; // success removing
+  }
+
+  has(value) {
+    return this.#exists(value);
+  }
+
+  static from(iterable) {
+    const group = new this(); //  empty group
+
+    for (let el of iterable) {
+      group.add(el);
+    }
+    return group;
+  }
+}
+
+const emp = new Group();
+console.log(emp.has(1)); //false
+console.log(emp.has("d")); //false
+
+emp.add("ali");
+emp.add("sara");
+emp.add("ali"); // adding duplicate
+console.log(emp.values); // ['ali', 'sara']
+console.log(emp.has("ali")); //true
+
+const mGroup = Group.from([10, 20, 30]);
+
+console.log("=");
+mGroup.delete(20);
+console.log(mGroup.has(20)); //false
+console.log(mGroup.has(10)); // true
+console.log(mGroup.delete(99)); //false
+
+const g = Group.from([]);
+console.log(g.values); //[]
+
+// const group = new Group();
+const group = Group.from([1, 2, 3, 4]);
+
+console.log(group.values);
+
+//===========================
+
+// iterable groups
+
+//===========================
+//===========================
+//===========================
+//===========================
+
+const fa = () => {
+  const arr = [1, 2, 3, 4];
+
+  console.log(arr.indexOf(2));
+};
+
+// fa();
+
+const fn = () => {
+  // on js Set()
+  // a collection of unique values, so duplicates are removed auto
+
+  const set = new Set(); //empty set
+
+  //   console.log(set);
+
+  const values = new Set([1, 2, 3, 3]);
+  console.log(values); //Set(3) { 1, 2, 3 }
+
+  // add items, to the end
+  values.add(99);
+
+  // check if it has a value
+  // constant time
+  console.log(values.has(99)); //true
+
+  // false, if there is nothing to remove
+  console.log(values.delete(2)); // true
+
+  console.log(values.size); //3
+
+  values.clear(); // remove everything
+
+  console.log(values);
+};
