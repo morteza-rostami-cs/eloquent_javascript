@@ -1,3 +1,5 @@
+// javascript modules and class body, use 'strict mode' by default
+"use strict";
 // console.log(sum(range(1, 10)));
 // import * as lesson1 from "./chapter1/lesson1.js";
 
@@ -26,4 +28,5 @@
 // import * as l from "./chapter6/lesson3.js";
 // import * as l from "./chapter6/lesson4.js";
 // import * as l from "./chapter6/lesson5.js";
-import * as l from "./chapter6/exercises.js";
+// import * as l from "./chapter6/exercises.js";
+import * as l from "./chapter7/project_robot.js";

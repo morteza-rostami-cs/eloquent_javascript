@@ -1,0 +1,418 @@
+// project:: a robot
+
+// a mail delivery robot,
+// moves around a small village
+// picks up boxes and delivers them to other places on the map
+
+// the village, has named places, eg: ali's house, post_office ...
+// roads connect some of those places
+// parcels/boxes are waiting at various places
+// each parcel has a destination address
+// a robot moves along the roads, picking up and delivering parcels
+
+//robot's job is done => when there is no deliverable box left.
+
+// what the village map looks like?
+// which places are connected by roads?
+// what is the state of the village now?
+// where is the robot?
+// which places have undelivered parcels
+
+// 2. Meadowfield: The Robot’s World
+// The village is called Meadowfield. It has 11 places connected by 14 roads.
+
+// the village map is represented by => a Graph
+// graph is a collection of, points/nodes
+// connection between those nodes, called edges
+
+// so, in village::
+// a place is a node
+// a road is an edge
+
+// village's roads
+const roads = [
+  // road, can be traveled in any direction
+  // alice's house => <= bob's house
+  // eg path:: bob => town-hall => market => farm
+  "Alice's House-Bob's House",
+  "Alice's House-Cabin",
+  "Alice's House-Post Office",
+  "Bob's House-Town Hall",
+  "Daria's House-Ernie's House",
+  "Daria's House-Town Hall",
+  "Ernie's House-Grete's House",
+  "Grete's House-Farm",
+  "Grete's House-Shop",
+  "Marketplace-Farm",
+  "Marketplace-Post Office",
+  "Marketplace-Shop",
+  "Marketplace-Town Hall",
+  "Shop-Town Hall",
+];
+
+// we need a function to break above array of edges, into an object
+/*
+# something like this:
+{
+// two edges from ali's house, we can go to
+"ali's house": [
+   "market",
+   "whore house"
+]
+}
+*/
+
+function buildGraph(edges) {
+  // object with no prototype
+  const graph = Object.create(null);
+
+  // an inner function for handling adding an edge
+  function addEdge(from, to) {
+    // aNode goes to bNode and bNode goes to aNode (two direction)
+    // we can use in => cause graph has not prototype
+    if (!(from in graph)) {
+      // init with an array and one element
+      graph[from] = [to];
+    } else {
+      // now just push
+      graph[from].push(to);
+    }
+  }
+
+  for (let edge of edges) {
+    const [from, to] = edge.split("-");
+
+    // from => to ["ali's house", "farm"]
+    // both nodes go to each other (bidirectional)
+    addEdge(from, to);
+    addEdge(to, from);
+  }
+  return graph;
+}
+
+// now, we have an object, with all the places and all the edges
+const roadGraph = buildGraph(roads);
+console.log(JSON.stringify(roadGraph, null, 2));
+
+// list of all places
+const places = Object.keys(roadGraph);
+
+// robot's job
+
+// console.log(Object.keys({ name: "ali" }));
+// moving parcels, between places
+
+// parcels are located at various places
+// each parcel is addressed to be sent to some other place
+// robot moves from place-a to place-b
+// when it comes across parcels, it picks them up
+// when it reaches their destinations, delivers the parcel
+
+// at each node, the robot must decide, where to go next?
+
+// the task ends => when all parcels are delivered!!
+
+// program state::
+
+// robot current position on map
+
+// collection of undelivered parcels
+
+//Parcel:
+// current_place
+// destination_address
+
+`
+{
+   # robot current place
+   place: "Post Office",
+   parcels: [
+      {
+         place: "Post Office",
+         address: "Alice's House"
+      }
+   ]
+}
+`;
+
+// on state change, create a new object, (do not mutate the old state)
+// const gameState = {
+//   robotPlace: "",
+//   parcels: [], //{place, address}
+// };
+
+function createParcel({ place, address }) {
+  return Object.freeze({ place, address });
+}
+
+// village/game state
+class VillageState {
+  constructor(robotPlace, parcels) {
+    this.robotPlace = robotPlace;
+    this.parcels = parcels;
+  }
+
+  // move robots between nodes
+  // on change:: return a new state object
+  move(
+    destination, //  string
+  ) {
+    // check if our current place, has an edge to our destination, if not:: return the old state (unchanged)
+    if (!roadGraph[this.robotPlace].includes(destination)) {
+      return this; //current state object
+    } else {
+      //==========================================
+      // found destination
+      // go over parcels => and for any parcel in current robot position/node
+
+      //if parcel.place === robotPlace
+      // change, parcel.place = destination
+      // meaning: eg: we moved any Farm.parcels to destination
+      //also: return any parcel, that it's place is not equal it's address (not arrived)
+
+      // any parcel that is in robotPlace, change .place to destination
+      let parcels = this.parcels.map((parcel) => {
+        //if it is not in robotPlace, just return unchanged
+        if (parcel.place !== this.robotPlace) return parcel;
+
+        // if the destination not the same as parcel.address
+        // !! we could let the robot to move any parcel he sees, with himself => so he also gathers parcels => so, in a way he carries them, so does not have to revisit nodes to pick things up!!
+        //again:: the robot is also gathers and carries parcels, with him, by visiting a location!!
+        //   if (destination !== parcel.address) return parcel;
+
+        // so, any parcel, robot visits => gets the same robot current position!!
+        // (move parcel) parcel is in robot place => apply destination
+        return createParcel({
+          place: destination,
+          address: parcel.address, // same address
+        });
+      });
+
+      // (delivered) remove parcels that, have same place and address
+      parcels = parcels.filter((parcel) => parcel.place !== parcel.address);
+
+      //==========================================
+      // return a new state object, with
+      // robotPlace = destination
+      // parcels = new parcels state
+      return new VillageState(
+        destination, // new robotPlace
+        parcels, // edited parcels
+      );
+    }
+  }
+
+  // return a village state, with random parcels, positions
+  static random(parcelCount = 5) {
+    const parcels = [];
+    const robotPlace = places[3];
+
+    // create x number of parcels, with random positions
+    for (let i = 0; i < parcelCount; i++) {
+      const address = randomEl(places);
+      let place;
+
+      // then, loop until we have a unique pair of, place and address
+      do {
+        place = randomEl(places);
+        // if place and address are the same, run again
+      } while (place === address);
+
+      // create a new parcel
+      parcels.push(createParcel({ place, address }));
+    }
+
+    return new VillageState(robotPlace, parcels);
+  }
+}
+
+// console.log(roadGraph);
+// const parcels = [
+//   {
+//     place: places[0],
+//     address: roadGraph[places[0]][0],
+//   },
+//   {
+//     place: places[0],
+//     address: roadGraph[places[0]][1],
+//   },
+// ];
+// const state = new VillageState(places[0], parcels);
+
+// returns a new state
+// const state2 = state.move(places[1]);
+// console.log(state2);
+
+// next
+
+// we need robot movements and navigation
+// basically, how and where the robot goes?
+// and how we will be sure to gather all the parcels?
+// robot should look at the current village state, and make decision about where to go next?
+// also, also, robot should pick a path and remember that, (memory)
+// cause:: a destination can sometimes be about, passing through multiple nodes, and there might be different routes to the same destination
+
+// we model our robot as a function
+// takes:
+// @state: village state
+// @memory: what he remembered from previous turn
+/*
+# memory:: is a list of places robot have visited so far, since start
+{
+  direction: "Marketplace",
+  memory: ["Town Hall", "Shop"]
+}
+*/
+// function robot(state, memory) {
+//   return {
+//     direction: "", // where to go
+//     memory: "", // what to remember for the next time
+//   };
+// }
+
+// run robot
+function runRobot(
+  state, // village new state
+  robot, // robot path-finding
+  memory, // init robot memory state
+) {
+  // loop as long as there is a parcel, in state
+  // in each turn, robot finds next destination, gathers parcels, and moves to next node
+  for (let turn = 0; ; turn++) {
+    // check for any parcel left
+    if (state.parcels.length === 0) {
+      console.log(`no parcel left, at turn ${turn} turns`);
+      break;
+    }
+
+    // robot, always returns an action object
+    //  {direction, memory}
+    // memory, is new/updated history of robot actions, so, robot needs to get new memory in each turn
+    //  (path finding logic happens here)
+    const action = robot(state, memory);
+
+    // move the robot and gather parcels
+    state = state.move(action.direction);
+    // update memory for the next turn/move
+    memory = action.memory;
+
+    console.log(`robot direction ${action.direction}`);
+  }
+}
+
+// things that our robot should do
+// - visit parcel's location to pick if up
+// - visit parcel's address to deliver it
+// - also, robot gathers and carry parcels, as it moves
+
+// first robot algo:: walk randomly
+
+// at any node/turn => pick a road/edge from the possible exits. at random
+// eg: "ali": ["sara", "amir", "john"]
+// pick one random and move
+// so, our but is not aware of parcel.address or any specific path or destination,
+// it just randomly walks, and cause: village is a map of connected nodes, eventually might visit all nodes, pick up parcel, and delivers them.
+
+// a function for returning a random array element
+function randomEl(array) {
+  // Math.random => 0 to 1 (exclude 1)
+  // 0.5 * 5 = 2.5 or 0.99999 * 5 = 4.9999999
+  const size = array.length; // 0 to arr.length
+  // length , is not included, cause:: 1 is excluded
+  const choice = Math.floor(Math.random() * size);
+  // 0 to arr.length - 1
+  return array[choice];
+}
+
+// console.log(randomEl([1, 2, 3, 4]));
+
+// first algo:: random bot
+
+// state, memory
+// this solution does not need, memory, so ignores that argument!! in js, we can pass extra arg, and not use it!
+function randomRobot(state) {
+  // where can we go from robot place
+  const neighbors = roadGraph[state.robotPlace];
+
+  return {
+    direction: randomEl(neighbors),
+  };
+}
+
+// second solution:: mail track route
+// basically: take a route that visits every node on the map, so robot has to just follow this path, to visit all nodes
+
+// so, our robot can follow a cycle, and cycle finishes at the starting place, so, our bot can go in cycle, until there is no parcel left
+
+// also, two full cycles , is enough to do the job
+// in first cycle, visits every node, picks up every parcel
+// in second cycle, delivers any remaining parcels, that he is carrying
+
+const mailRoute = [
+  "Alice's House",
+  "Cabin",
+  "Alice's House",
+  "Bob's House",
+  "Town Hall",
+  "Daria's House",
+  "Ernie's House",
+  "Grete's House",
+  "Shop",
+  "Grete's House",
+  "Farm",
+  "Marketplace",
+  "Post Office", // next:: is alice's house again
+];
+
+// second robot:: route follower
+function routeFollowingRobot(
+  state,
+  memory = [], //memory is the rest of the path, robot needs to walk, in each turn
+) {
+  // if, memory empty, set it to our mailRoute, which is a path that visits every single node
+  // when memory is empty, set it to, mainRoute again,
+  // this happens, in beginning of each cycle/round trip
+  //remember:: we removing elements down in here, using slice()
+  if (memory.length === 0) memory = mailRoute;
+
+  // direction = first index
+  // remove the first index from memory, for the next call, inside turn loop
+  return {
+    direction: memory[0],
+    memory: memory.slice(1), // grab from index[1] forward
+  };
+}
+
+function main() {
+  const state = VillageState.random();
+
+  // run robot, with random robot
+  // we skip, memory
+  // runRobot(state, randomRobot);
+
+  runRobot(
+    state, //village state
+    routeFollowingRobot, // robot func
+    [], // init memory
+  );
+}
+
+main();
+
+// console.log(randomRobot(state));
+
+// ========================================
+// ========================================
+// ========================================
+// ========================================
+// ========================================
+function foo() {
+  // freeze is shallow => so it does not cover, nested object
+  const obj = Object.freeze({ name: "ali", age: 20 });
+
+  obj.name = "sara";
+
+  console.log("\n", obj);
+}
+
+// foo();
