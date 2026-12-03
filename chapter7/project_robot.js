@@ -394,6 +394,8 @@ function findRoute(
 ) {
   // graph = {"Cabin": ["place-a", "place-b"]}
 
+  if (from === to) return [];
+
   // .push, .shift
   const queue = [];
   // map, to store visited nodes, also, store parent
@@ -463,8 +465,66 @@ function findRoute(
 
 // post office to cabin
 // console.log(places[3], places[2]);
-const route = findRoute(roadGraph, places[3], places[6]);
-console.log(route);
+// const route = findRoute(roadGraph, places[3], places[6]);
+// console.log(route);
+
+// book version of the breadth first search
+
+// {at: alice house, route: [alice house]}
+// now, this is a parent to eg, cabin
+// so, when we are at cabin, we just add cabin, and return the route we came [alice house, cabin]
+
+function findPath(graph, from, to) {
+  // handle same from and to
+  if (from === to) return [];
+
+  const work = [
+    {
+      at: from, // current parent
+      route: [], // history of visited nodes for each route we take
+    },
+  ];
+
+  // work: {at: post office, route: []}
+  // work: {at: alice house, route: [alice house]}
+  // after bob house
+  // work: {at: bob house, route: [alice house, bob house]}
+  for (let i = 0; i < work.length; i++) {
+    // parent
+    const { at, route } = work[i];
+
+    // neighbors
+    //                  post office
+    for (let place of graph[at]) {
+      // place: alice house
+      // place: market place
+
+      if (place == to) {
+        // at cabin, parent is still: {at: alice house, route: [alice house]}
+        // {at: cabin, route: [alice house, cabin]}
+        // route =>comes from parent
+        return route.concat(place);
+      }
+
+      // check if node visited?
+      const visited = work.some((w) => w.at === place);
+
+      if (!visited) {
+        // {at: alice house, route: [alice house]}
+        // parent is still post office, and route: [empty]
+        // {at: market place, route: [market place]}
+        work.push({
+          at: place,
+          // concat road to parent route, and create new entry for new node
+          route: route.concat(place),
+        });
+      }
+    }
+  }
+}
+
+// const res = findPath(roadGraph, places[3], places[2]);
+// console.log(res);
 
 /*
 
@@ -644,11 +704,24 @@ so, if we find the target in layer 2 for example, we know that this is the short
 // ========================================
 function foo() {
   // freeze is shallow => so it does not cover, nested object
-  const obj = Object.freeze({ name: "ali", age: 20 });
+  // const obj = Object.freeze({ name: "ali", age: 20 });
 
-  obj.name = "sara";
+  // obj.name = "sara";
 
-  console.log("\n", obj);
+  // console.log("\n", obj);
+
+  const arr = ["ali", "sara", "john"];
+  const name = "ali";
+  console.log(arr == name); //false
+
+  let routes = [];
+  for (let place of roadGraph["Farm"]) {
+    console.log(place);
+    routes = routes.concat(place);
+  }
+
+  // console.log([1, 2].concat(3, 4));
+  console.log(routes);
 }
 
 // foo();
