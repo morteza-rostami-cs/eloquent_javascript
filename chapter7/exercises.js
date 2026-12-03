@@ -4,6 +4,7 @@ import {
   routeFollowingRobot,
   goalOrientedRobot,
   VillageState,
+  chooserRobot,
 } from "./project_robot.js";
 
 // chapter 7:: robot project exercises
@@ -78,12 +79,19 @@ function calcAverage(turns, total) {
   return sum / total;
 }
 
-const res = compareRobots(routeFollowingRobot, goalOrientedRobot);
+// const res = compareRobots(routeFollowingRobot, goalOrientedRobot);
 
-console.log(res);
+// console.log(res);
 
 // ========================================
 // robot efficiency
+
+// const state = VillageState.random();
+// const res = runRobot(state, chooserRobot, []);
+
+const res = compareRobots(goalOrientedRobot, chooserRobot);
+
+console.log(res);
 
 // ========================================
 // persistent group

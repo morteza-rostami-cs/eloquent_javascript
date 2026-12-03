@@ -218,6 +218,8 @@ export class VillageState {
       do {
         place = randomEl(places);
         // if place and address are the same, run again
+
+        // !!! we could also check to not spawn parcel, on init robot place!!!
       } while (place === address);
 
       // create a new parcel
@@ -281,9 +283,14 @@ export function runRobot(
   // loop as long as there is a parcel, in state
   // in each turn, robot finds next destination, gathers parcels, and moves to next node
   for (let turn = 0; ; turn++) {
+    // console.log(turn);
+    if (turn > 100) return;
     // check for any parcel left
     if (state.parcels.length === 0) {
+      console.log("\n===========\n");
       console.log(`no parcel left, at turn ${turn} turns`);
+      console.log("\n===========\n");
+
       // break;
       // return number of turn, per each stateVillage, that it took to deliver all parcels
       return turn;
@@ -397,7 +404,7 @@ function findRoute(
 ) {
   // graph = {"Cabin": ["place-a", "place-b"]}
 
-  if (from === to) return [];
+  // if (from === to) return [];
 
   // .push, .shift
   const queue = [];
@@ -444,7 +451,8 @@ function findRoute(
   // if target is null we have not found the place
   if (target === null) {
     console.log("no place found");
-    return target;
+    // return target;
+    return [];
   }
 
   // reconstruct the path from target
@@ -479,7 +487,7 @@ function findRoute(
 
 function findPath(graph, from, to) {
   // handle same from and to
-  if (from === to) return [];
+  // if (from === to) return [];
 
   const work = [
     {
@@ -640,6 +648,63 @@ export function goalOrientedRobot({ robotPlace, parcels }, memory) {
   };
 }
 
+// for exercise::
+// robot efficiency
+export function chooserRobot({ robotPlace, parcels }, memory) {
+  // find closet parcel
+  // measures, distance from robot to parcel and from parcel to address
+  function findClosest(place, parcels) {
+    // {"4": { route: [route],}}
+    const routes = Object.create(null);
+    for (let parcel of parcels) {
+      // from robot to parcel.place
+      const robotToPlace = findRoute(roadGraph, place, parcel.place);
+      // from parcel.place to parcel.address
+      const placeToAddress = findRoute(roadGraph, parcel.place, parcel.address);
+
+      // total distance, for picking and delivering
+      const distance = robotToPlace.length + placeToAddress.length;
+      // total travel entry
+      routes[distance] = robotToPlace;
+    }
+
+    // smallest key
+    const key = Object.keys(routes).reduce((a, b) => {
+      return Math.min(Number(a), Number(b));
+    });
+
+    const closest = routes[key];
+    // console.log(closest);
+    return closest;
+  }
+
+  // make decision, if parcel is in robot place, move to parcel address, if no parcel in robot's place, return closest parcel position
+  function robotHasParcel(place, parcels) {
+    for (let parcel of parcels) {
+      // robot has the parcel, so go to delivering address
+      if (parcel.place === place) {
+        return findRoute(roadGraph, place, parcel.address);
+      }
+    }
+  }
+
+  // console.log(parcels);
+  // only make a new route, if route is empty
+  if (memory.length === 0) {
+    memory = robotHasParcel(robotPlace, parcels);
+
+    if (!memory) {
+      memory = findClosest(robotPlace, parcels);
+    }
+  }
+
+  // console.log(robotPlace);
+  return {
+    direction: memory[0],
+    memory: memory.slice(1),
+  };
+}
+
 function main() {
   const state = VillageState.random();
   // run robot, with random robot
@@ -756,18 +821,22 @@ function foo() {
 
   // console.log("\n", obj);
 
-  const arr = ["ali", "sara", "john"];
-  const name = "ali";
-  console.log(arr == name); //false
+  // const arr = ["ali", "sara", "john"];
+  // const name = "ali";
+  // console.log(arr == name); //false
 
-  let routes = [];
-  for (let place of roadGraph["Farm"]) {
-    console.log(place);
-    routes = routes.concat(place);
-  }
+  // let routes = [];
+  // for (let place of roadGraph["Farm"]) {
+  //   console.log(place);
+  //   routes = routes.concat(place);
+  // }
 
-  // console.log([1, 2].concat(3, 4));
-  console.log(routes);
+  // // console.log([1, 2].concat(3, 4));
+  // console.log(routes);
+
+  const arr = [1, 2, 3, 99];
+  const g = arr.reduce((a, b) => (a < b ? b : a));
+  console.log(g);
 }
 
 // foo();
