@@ -147,7 +147,7 @@ function createParcel({ place, address }) {
 }
 
 // village/game state
-class VillageState {
+export class VillageState {
   constructor(robotPlace, parcels) {
     this.robotPlace = robotPlace;
     this.parcels = parcels;
@@ -206,7 +206,8 @@ class VillageState {
   // return a village state, with random parcels, positions
   static random(parcelCount = 5) {
     const parcels = [];
-    const robotPlace = places[3];
+    // const robotPlace = places[3];
+    const robotPlace = randomEl(places);
 
     // create x number of parcels, with random positions
     for (let i = 0; i < parcelCount; i++) {
@@ -272,7 +273,7 @@ class VillageState {
 // }
 
 // run robot
-function runRobot(
+export function runRobot(
   state, // village new state
   robot, // robot path-finding
   memory, // init robot memory state
@@ -283,7 +284,9 @@ function runRobot(
     // check for any parcel left
     if (state.parcels.length === 0) {
       console.log(`no parcel left, at turn ${turn} turns`);
-      break;
+      // break;
+      // return number of turn, per each stateVillage, that it took to deliver all parcels
+      return turn;
     }
 
     // robot, always returns an action object
@@ -331,7 +334,7 @@ function randomEl(array) {
 
 // state, memory
 // this solution does not need, memory, so ignores that argument!! in js, we can pass extra arg, and not use it!
-function randomRobot(state) {
+export function randomRobot(state) {
   // where can we go from robot place
   const neighbors = roadGraph[state.robotPlace];
 
@@ -366,7 +369,7 @@ const mailRoute = [
 ];
 
 // second robot:: route follower
-function routeFollowingRobot(
+export function routeFollowingRobot(
   state,
   memory = [], //memory is the rest of the path, robot needs to walk, in each turn
 ) {
@@ -611,7 +614,7 @@ if target {
 // this is a robot(villageState, memory)
 // memory = ["alice house", "cabin"]
 // in each turn we cut one from front and pass it again into this function
-function goalOrientedRobot({ robotPlace, parcels }, memory) {
+export function goalOrientedRobot({ robotPlace, parcels }, memory) {
   // check if our memory has no node
   // empty at first
   // also, when we get to a destination, our memory/route is empty again, so, there is a parcel we define a new route
@@ -651,7 +654,7 @@ function main() {
   runRobot(state, goalOrientedRobot, []);
 }
 
-main();
+// main();
 
 // console.log(randomRobot(state));
 

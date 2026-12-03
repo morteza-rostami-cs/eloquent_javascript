@@ -29,4 +29,5 @@
 // import * as l from "./chapter6/lesson4.js";
 // import * as l from "./chapter6/lesson5.js";
 // import * as l from "./chapter6/exercises.js";
-import * as l from "./chapter7/project_robot.js";
+// import * as l from "./chapter7/project_robot.js";
+import * as l from "./chapter7/exercises.js";
