@@ -596,6 +596,47 @@ if target {
 // once parcel is in our robot, find a route to its delivery address
 // we need a path finding function, that finds the shortest path through the graph from node a to node b
 
+// goal oriented robot
+
+// now, robot can find path
+// but, he still needs to make decision, on where to move?
+// where is the parcel, move there to pick it up
+// if you have it, where to deliver it
+
+// solution
+// look at the first undelivered parcel
+// if parcel is not with robot, go to parcel node
+// otherwise:: go to parcel's delivery address
+
+// this is a robot(villageState, memory)
+// memory = ["alice house", "cabin"]
+// in each turn we cut one from front and pass it again into this function
+function goalOrientedRobot({ robotPlace, parcels }, memory) {
+  // check if our memory has no node
+  // empty at first
+  // also, when we get to a destination, our memory/route is empty again, so, there is a parcel we define a new route
+  // runs for defining one path at a time
+  // if there are still steps to move , do not find a new route!!!
+  if (memory.length === 0) {
+    // robot grabs the first one, we do not compare parcels, to see, which one is closer and so on
+    const parcel = parcels[0]; // get the first one
+
+    // if robot is not in same node as parcel =>move to parcel.place
+    if (parcel.place !== robotPlace) {
+      memory = findRoute(roadGraph, robotPlace, parcel.place);
+    } else {
+      // robot has the parcel => move to parcel.address
+      memory = findRoute(roadGraph, robotPlace, parcel.address);
+    }
+  }
+
+  // in each turn, cut one place, move to it
+  return {
+    direction: memory[0],
+    memory: memory.slice(1), // cut first element
+  };
+}
+
 function main() {
   const state = VillageState.random();
   // run robot, with random robot
@@ -606,6 +647,8 @@ function main() {
   //   routeFollowingRobot, // robot func
   //   [], // init memory
   // );
+
+  runRobot(state, goalOrientedRobot, []);
 }
 
 main();
