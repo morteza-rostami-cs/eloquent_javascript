@@ -92,10 +92,11 @@ function buildGraph(edges) {
 
 // now, we have an object, with all the places and all the edges
 const roadGraph = buildGraph(roads);
-console.log(JSON.stringify(roadGraph, null, 2));
+// console.log(JSON.stringify(roadGraph, null, 2));
 
 // list of all places
 const places = Object.keys(roadGraph);
+console.log(JSON.stringify(places, null, 2));
 
 // robot's job
 
@@ -383,18 +384,168 @@ function routeFollowingRobot(
   };
 }
 
+// third solution:: path finding
+
+// breadth first search algo
+function findRoute(
+  graph,
+  from, //string
+  to, // string
+) {
+  // graph = {"Cabin": ["place-a", "place-b"]}
+
+  // .push, .shift
+  const queue = [];
+  // map, to store visited nodes, also, store parent
+  const map = new Map();
+  // null or found target
+  let target = null;
+
+  // process start node, set it as visited and store parent
+  map.set(from, null); // start node parent is null
+
+  // push start node to queue
+  queue.push(from);
+
+  // start pulling out of queue, until it is empty
+  while (queue.length !== 0) {
+    // pull out node and inspect neighbors (from front)
+    const parent = queue.shift();
+
+    // check for target
+    if (parent === to) {
+      // cause: parent might have the last node, but we have not found the target, so queue becomes empty and we fuck off!! this is why i use target, so it can be null, if we find nothing!!
+      target = parent;
+      break;
+    }
+
+    // process neighbors
+    const neighbors = graph[parent];
+
+    // process each node
+    for (let node of neighbors) {
+      // check if already visited, if so: skip
+      if (map.has(node)) continue;
+
+      // map each node
+      // set as visited and store parent
+      map.set(node, parent);
+
+      // push unvisited nodes into the queue
+      queue.push(node);
+    }
+  }
+
+  // if target is null we have not found the place
+  if (target === null) {
+    console.log("no place found");
+    return target;
+  }
+
+  // reconstruct the path from target
+  function makeRoute(
+    route = [],
+    current = target, // current node, following parent
+  ) {
+    if (current === null) return route;
+
+    route.push(current);
+    current = map.get(current);
+    return makeRoute(route, current);
+  }
+  // console.log(map);
+  const route = makeRoute([], target);
+  // console.log(route.reverse());
+
+  // reverse the route, to go from start to end
+  return route.reverse();
+}
+
+// post office to cabin
+// console.log(places[3], places[2]);
+const route = findRoute(roadGraph, places[3], places[6]);
+console.log(route);
+
+/*
+
+function args: graph, from, to
+
+graph = {"place1": [1, 2, 3]}
+
+// push the first node, start node
+// map start node
+map.add(
+from, 
+null, // parent is null for first node
+)
+queue.push(from)
+
+// null or target , if we find it
+let target
+
+while (queue.length !== 0) {
+
+  // get from queue, and check neighbors
+  parent = queue.shift() // front node
+  neighbors_array = graph[parent]
+
+  //check for target
+  if (parent === to) {
+    target = parent
+    break
+  }
+
+  for (let node of neighbors) {
+    // for each node, before pushing it to queue, do these things
+
+    // if node exist in the map, skip the loop
+    if (map.has(node)) continue
+
+    // map each node
+    // set as visited
+    // store parent
+    map.add(node, parent)
+
+    // push to the queue
+    queue.push(node)
+  }
+}
+
+if target === null {
+  // no target found
+}
+
+if target {
+  // go over map and reconstruct the shortest path
+
+  // map = {"place1": "it's parent"}
+
+  const path = []// route from end to start 
+
+  current = target
+  while (current) {// as long as current not null
+    current = map[current]  
+  }
+
+  // reverse path and we have the route
+}
+
+*/
+
+// find the route to where the next parcel is, move there, pick it up
+// once parcel is in our robot, find a route to its delivery address
+// we need a path finding function, that finds the shortest path through the graph from node a to node b
+
 function main() {
   const state = VillageState.random();
-
   // run robot, with random robot
   // we skip, memory
   // runRobot(state, randomRobot);
-
-  runRobot(
-    state, //village state
-    routeFollowingRobot, // robot func
-    [], // init memory
-  );
+  // runRobot(
+  //   state, //village state
+  //   routeFollowingRobot, // robot func
+  //   [], // init memory
+  // );
 }
 
 main();
@@ -405,6 +556,91 @@ main();
 // ========================================
 // ========================================
 // ========================================
+
+/*
+breadth first search, for a graph
+
+A: [B, E]
+
+B: [C, E, A]
+
+E: [F, A, B]
+
+C: [D, B, F]
+
+F: [D, E, C]
+
+D: [C, F]
+
+// the idea is that we want to search in layers
+// and our layers are based on distance
+
+start point = A
+
+nodes with 1 edge distance are: B, E
+  - we search these firs
+
+nodes with 2 edge distance from A are: C, F
+  - we search these next
+
+nodes with 3 edge distance from A are: D
+  - search that at the end
+
+// we use queue (first in, first out)
+
+mark A as visited!
+push A first
+
+queue = A
+then pull and inspect it's neighbors: B, E
+
+queue = B, E 
+
+then pull B , ... and so on
+
+for each node:
+  - only add to queue if is not visited
+  - mark as visited
+  - save its parent node
+  - add to queue
+  - pull out from front of queue and inspect neighbors
+
+# parent:: is the node that gave use node x
+
+we repeat this, until:
+  - we find the target
+  - queue becomes empty, meaning: there is no path from A to D
+
+# once, we find D => trace back to starting point, using parents, to get the shortest path
+
+A <= B <= C <= D
+
+#=============
+
+now, we need a queue => for navigating nodes in (layers, based on distance)
+
+# queue helps us to go based on distance, and layer by layer
+# also, to reach our target
+
+// but also, we need to reconstruct, the shortest path
+// the way we do that, since we visit each node only once, first time we see it we record node parent
+
+// we do that inside a map
+
+nodes = {
+  A: null, // start node parent is null
+  // we get B from A
+  B: A,
+}
+
+# the reason: that [[__ breadth first search __]], gives us the shortest pass => is that we are searching in layers, (layer distance 1), (layer distance 2) and ...
+
+so, if we find the target in layer 2 for example, we know that this is the shortest possible route!! because:: we already have searched the layer 1 distance => and it was not there!!
+
+# even if there are several routes in layer 2 => we return the first one we find => which is still one of the shortest routes!!
+
+*/
+
 // ========================================
 function foo() {
   // freeze is shallow => so it does not cover, nested object
