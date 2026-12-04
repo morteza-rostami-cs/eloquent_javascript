@@ -96,7 +96,7 @@ const roadGraph = buildGraph(roads);
 
 // list of all places
 const places = Object.keys(roadGraph);
-console.log(JSON.stringify(places, null, 2));
+// console.log(JSON.stringify(places, null, 2));
 
 // robot's job
 
