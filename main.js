@@ -33,6 +33,7 @@
 // import * as l from "./chapter7/exercises.js";
 // import * as l from "./chapter7/exercises.js";
 
-import * as l from "./chapter8/lesson1.js";
+// import * as l from "./chapter8/lesson1.js";
+import * as l from "./chapter8/lesson2.js";
 
 // console.log(name);
