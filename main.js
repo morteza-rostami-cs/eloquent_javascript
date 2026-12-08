@@ -46,6 +46,8 @@
 // import * as l from "./chapter9/lesson5.js";
 // import * as l from "./chapter9/ini.js";
 // import * as l from "./chapter9/lesson6.js";
-import * as l from "./chapter9/exercises.js";
+// import * as l from "./chapter9/exercises.js";
+// import * as l from "./chapter10/lesson1.js";
+import * as l from "./chapter10/lesson2.js";
 
 // console.log(name);

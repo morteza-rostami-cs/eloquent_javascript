@@ -17,5 +17,8 @@
   "bugs": {
     "url": "https://github.com/morteza-rostami-cs/eloquent_javascript/issues"
   },
-  "homepage": "https://github.com/morteza-rostami-cs/eloquent_javascript#readme"
+  "homepage": "https://github.com/morteza-rostami-cs/eloquent_javascript#readme",
+  "dependencies": {
+    "ini": "^6.0.0"
+  }
 }
