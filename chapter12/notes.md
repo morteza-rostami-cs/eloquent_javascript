@@ -236,5 +236,10 @@ x
 // egg allows, whitespace between expressions.
 //    define ( x, 10) <= this is ok!
 
+// ===================
+// scope
+
+
+
 
 -->
