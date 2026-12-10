@@ -36,7 +36,7 @@ function skipSpace(str) {
 
 /** egg has two values: string "hi" and int 23 , true or false
  * boolean false, is returned in some places for the lack of value
- * @typedef {string | number | boolean | Func} Value */
+ * @typedef {string | number | boolean | Func | Function} Value */
 
 /**
  * @typedef {Object} ValueExpression
@@ -101,7 +101,7 @@ function parseExpression(program) {
       value: Number(match[0]), // get the whole find
     };
     //  parse a word: eg: define
-  } else if ((match = /^[^\s(),#]+/.exec(program))) {
+  } else if ((match = /^[^\s(),#"]+/.exec(program))) {
     expression = {
       type: "word",
       name: match[0],

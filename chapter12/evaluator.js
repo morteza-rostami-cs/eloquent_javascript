@@ -9,17 +9,22 @@ import { parse } from "./parser.js";
 
 /**
  * @typedef {Object} SpecialForms
- * @property {(args: Expression[], scope: Record<string, any>)=> Value} if
- * @property {(args: Expression[], scope: Record<string, any>)=> Value} while
- * @property {(args: Expression[], scope: Record<string, any>)=> Value} do
- * @property {(args: Expression[], scope: Record<string, any>)=>Value} define
+ * @property {(args: Expression[], scope: Scope)=> Value} if
+ * @property {(args: Expression[], scope: Scope)=> Value} while
+ * @property {(args: Expression[], scope: Scope)=> Value} do
+ * @property {(args: Expression[], scope: Scope)=>Value} define
+ * @property {(args: Expression[], scope: Scope)=>Value} fun
+ */
+
+/**
+ * @typedef {Record<string, Value>} Scope
  */
 
 // egg's special syntax handler
 /**@type {SpecialForms} */
 const specialForms = Object.create(null);
 
-/**@typedef {"if" | "while" | "do" | "define"} Special */
+/**@typedef {"if" | "while" | "do" | "define" | "fun"} Special */
 /**
  * name is special? for type narrowing
  * @param {string} value
@@ -27,7 +32,11 @@ const specialForms = Object.create(null);
  */
 function isSpecial(value) {
   return (
-    value === "if" || value === "do" || value === "while" || value === "define"
+    value === "if" ||
+    value === "do" ||
+    value === "while" ||
+    value === "define" ||
+    value === "fun"
   );
 }
 
@@ -104,6 +113,54 @@ specialForms.define = function (args, scope) {
   // define() is an expression, and every egg's expression, must produce some result
   // so, value <= define()
   return value;
+};
+
+/**
+ * function expression
+ * @param {Expression[]} args
+ * @param {Scope} scope
+ */
+specialForms.fun = function (args, scope) {
+  // fun(a, b, +(a, b))
+  // check if has any args at all
+  if (!args.length) {
+    throw new SyntaxError("Functions need a body");
+  }
+
+  // get body arg
+  /**@type {Expression} */
+  const body = args[args.length - 1];
+
+  // get parameters names: ["a", "b"]
+  /**@type {string[]} */
+  const params = args.slice(0, args.length - 1).map((expr) => {
+    // check, parameters must be wordExpression
+    if (expr.type !== "word") {
+      throw new SyntaxError("Parameter names must be words");
+    }
+
+    return expr.name;
+  });
+
+  //return a js function, this is what we call later
+  return function (...args) {
+    //same number of args and parameters
+    if (args.length !== params.length) {
+      throw new TypeError("Wrong number of arguments");
+    }
+
+    // local function scope, any binding inside body, will be part of this local scope, and not accessible to other scopes
+    const localScope = Object.create(scope);
+
+    // then push function arguments into localScope
+    for (let i = 0; i < args.length; i++) {
+      // eg: a = 1
+      localScope[params[i]] = args[i];
+    }
+
+    // now we evaluate the function body, Expression, with localScope
+    return evaluate(body, localScope);
+  };
 };
 
 // we call evaluate on expressions, eg: define(x, 10),?????

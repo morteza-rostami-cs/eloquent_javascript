@@ -65,3 +65,11 @@ run(`
       print(total)
    )
 `); // 55
+
+// function call
+run(`
+do(
+  define(plusOne, fun(a, +(a, 1))),
+  print(plusOne(10))
+)   
+`);

@@ -3,6 +3,7 @@
 /**@typedef {import("./parser.js").Value} Value */
 
 // global scope for build in bindings
+/**@type {import("./evaluator.js").Scope} */
 export const globalScope = Object.create(null);
 
 // true and false is just a wordExpression
