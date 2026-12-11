@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="" />
+    <title>cat</title>
+
+    <style>
+      #cat {
+        position: relative;
+        width: 200px;
+        border-radius: 10%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>cat program</h1>
+    <p style="text-align: center">
+      <img src="https://placecats.com/300/200" alt="cat" id="cat" />
+    </p>
+
+    <script>
+      // cat program
+      const cat = document.querySelector("#cat");
+      // set a current angle
+      let angle = Math.PI / 2; // 90deg
+
+      // animate cat image, going in circle
+      /**
+       * animate a cat going in circle
+       * @param {number} time - current frame timestamp
+       * @param {number} lastTime - timestamp from previous call
+       **/
+      function animate(time, lastTime) {
+        // first frame, lastTime is undefined
+        if (lastTime !== undefined) {
+          // deltaTime in ms
+          // currentTime - prevTime * 0.001 or / 1000
+          // change the angle, based on time
+          angle += (time - lastTime) / 1000;
+        }
+
+        // change image top and left positions, to move the relative element,
+        // sin and cos, goes in range of 0 to 1 and we scale the value, by multiplying scalers
+        cat.style.top = Math.sin(angle) * 50 + "px";
+        cat.style.left = Math.cos(angle) * 100 + "px";
+
+        requestAnimationFrame((timestamp) => animate(timestamp, time));
+      }
+
+      // requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>

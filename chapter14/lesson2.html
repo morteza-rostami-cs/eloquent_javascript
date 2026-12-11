@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>learn about dom and styling</title>
+  </head>
+  <body>
+    <h1 id="header" style="border: 3px solid red; padding: 0px">DOM</h1>
+
+    <p>
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veniam, suscipit
+      molestias. Animi, non! Commodi quas repellat assumenda itaque quia at
+      possimus obcaecati, consequuntur quam accusamus sunt et, labore in. Sint
+      nam quasi nihil! Accusamus magni similique odio quod voluptatem voluptate
+      officiis. Sunt soluta ab accusantium dolorum tempora numquam eius libero
+      facere eveniet labore quisquam deserunt reiciendis veritatis incidunt
+      ullam, ratione nesciunt laborum asperiores voluptates cupiditate
+      laboriosam. Dolorem voluptatem tenetur, veniam perferendis sapiente labore
+      illum aliquam eius dolore reprehenderit, excepturi, recusandae doloremque!
+      Natus, delectus, ex eaque consequatur praesentium sequi illo deserunt
+      dolorem earum a sint rerum dicta, veniam at obcaecati. Id quos minus,
+      dicta deleniti maxime necessitatibus quisquam quidem ullam quae at saepe
+      incidunt nulla tenetur porro quasi tempore illum quo quis ipsum eum sequi
+      itaque. Neque, officiis quisquam possimus magni, consectetur
+      exercitationem officia repellendus quo delectus non architecto pariatur
+      deserunt fugiat quas at sunt? Aperiam officiis quia animi aliquam vel
+      possimus quisquam voluptates, debitis sequi velit sapiente beatae quod,
+      similique esse illum corrupti repudiandae magnam harum tenetur accusantium
+      illo alias fugit? Voluptas soluta eius corrupti blanditiis voluptates modi
+      veniam vitae inventore nam similique, eaque, sit veritatis, velit vero
+      quos fugit numquam dolor. Suscipit tenetur deleniti quas architecto
+      praesentium, magni illo cum quisquam voluptate adipisci necessitatibus
+      ducimus tempore illum quo tempora possimus placeat culpa fuga natus esse
+      consequuntur ut perspiciatis? Nesciunt quam quos dolor facilis nihil
+      voluptatibus inventore iste rerum accusamus asperiores facere, ut cumque
+      dignissimos quidem delectus iure deleniti. Reiciendis vero soluta in sed,
+      voluptas laboriosam ullam perspiciatis repellendus illo accusantium quos
+      ex recusandae autem explicabo vel quam velit! Fuga quis animi id deserunt
+      adipisci, exercitationem et. Libero, fugit possimus. Iste fugiat,
+      perspiciatis animi mollitia illo maxime aperiam quos in, repudiandae eum
+      id unde earum! Laboriosam aliquam modi qui recusandae cupiditate
+      consectetur ipsam iste sint labore optio aut illum quo nobis natus
+      voluptate velit iusto, reprehenderit nam culpa dolor nulla iure officiis
+      nisi deserunt! Deserunt neque magni temporibus, accusamus qui architecto
+      error explicabo optio! Repudiandae illo perferendis reprehenderit
+      doloribus maxime beatae quaerat harum inventore, assumenda consequuntur
+      non deleniti exercitationem tenetur qui praesentium? Ad tempora ex vel
+      repudiandae animi aliquid vitae sequi velit ullam blanditiis enim neque
+      quia omnis illum obcaecati, eos ipsa quod quo. Hic assumenda, doloribus
+      quibusdam debitis impedit, atque ipsum minus maiores saepe sed repellendus
+      non magni, eum possimus. Corrupti cumque, maxime sequi doloremque ut
+      voluptate repellat eaque mollitia adipisci, atque id vitae nisi iure
+      distinctio! Qui ratione deleniti dolore, quos rem eos incidunt laudantium
+      a ex ipsam? Ea vero voluptates, enim sunt possimus omnis consectetur
+      mollitia quia harum ducimus, laboriosam corporis a veritatis laudantium
+      molestias deleniti asperiores aspernatur qui hic, debitis quibusdam!
+      Debitis tempore cupiditate eos alias voluptas et voluptatibus accusamus
+      dolore, tenetur corrupti voluptates enim, ullam neque laudantium voluptate
+      assumenda minima unde amet nemo. Architecto tempore temporibus impedit
+      rerum, ipsa expedita illum? Tempore eum voluptate eius facere ea eveniet
+      quod quo? Accusantium impedit, nam dolores cupiditate unde sequi similique
+      velit incidunt, tenetur hic sed a aperiam aut suscipit in libero illo
+      natus tempore possimus enim itaque!
+    </p>
+    <p><span id="one"></span></p>
+    <p><span id="two"></span></p>
+
+    <script>
+      // remember, default display is block, for block elements like h1 stretches all the page width, not just the content
+      // things like <span> are inline, so they only take width, as much as their content
+
+      // these measurements, do not include margin, and browser scroll-bar etc...
+
+      //element size in px
+      const header = document.querySelector("#header");
+
+      //with border
+      console.log(header.offsetWidth); //508
+      console.log(header.offsetHeight); // 46
+
+      // width + padding (inner height and width) including padding
+      console.log(header.clientWidth); //503
+      console.log(header.clientHeight); //42
+
+      // get element position on the page
+      const rect = header.getBoundingClientRect();
+
+      console.log("====");
+      // positions are relative to view port
+      // positions are relative, and they change, as we scroll the page
+
+      // how far the rect top-left is, from top of the view-port
+      console.log(rect.top); //21.43
+      console.log(rect.bottom); // 63
+      console.log(rect.left); // 8
+      console.log(rect.right); // 516
+
+      console.log(rect.width);
+      console.log(rect.height);
+
+      // vertical and horizontal, scroll positions
+      // basically, how many pixels we have scrolled down or to the right
+      console.log(window.pageYOffset); //0
+      console.log(window.pageXOffset); //0
+
+      // distanc relative, from top of the doc/page, not fix view-port
+      console.log(rect.top + window.pageYOffset); //21.43
+
+      //also, use these, to get scroll position
+      console.log(window.scrollY, window.scrollX); //20 0
+    </script>
+  </body>
+</html>
