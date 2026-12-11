@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM</title>
+  </head>
+  <body>
+    <h1 id="head" style="color: orange">
+      <span style="color: blue">fuck</span>
+      learning about document object model
+    </h1>
+
+    <div class="box">
+      <div class="chest">chest</div>
+      <div class="storage">storage</div>
+      <!-- this is a comment node -->
+    </div>
+
+    <script>
+      // print an interactive dom to console
+      console.log(document.documentElement);
+
+      // print html text
+      // console.log(document.documentElement.getHTML());
+
+      // #document is root node
+      // console.log(document.getRootNode());
+
+      const h1Node = document.getElementById("head");
+      // an element node has constant id of => 1
+      console.log(h1Node.ELEMENT_NODE); // 1
+
+      // a text node, has numeric type of: 3
+      console.log(h1Node.TEXT_NODE); //3
+      // inner text
+      console.log(typeof h1Node.textContent); //string
+      // returns any text inside, including whitespace and other children text
+      console.log(h1Node.textContent);
+      // returns only the text inside, h1Node, with no whitespace
+      console.log(h1Node.innerText);
+
+      // node type
+      console.log(h1Node.nodeType); //1 , which is elementNode
+
+      const nodes = h1Node.childNodes;
+      const textNode = nodes[2];
+      // console.log(typeof nodes[2]);
+
+      if (textNode.nodeType === Node.TEXT_NODE) {
+        console.log("this is a text node");
+      }
+
+      // child nodes
+      // childNodes => is some kinda array like object
+      console.log(typeof nodes);
+
+      // we can iterate over it
+      for (let node of nodes) {
+        console.log(node.nodeType);
+      }
+
+      console.log("length of children", nodes.length);
+
+      // we can convert the nodeList object to an array
+      const nodeList = Array.from(document.body.childNodes);
+      //now we can use array methods
+      console.log(nodeList.map((n) => n.nodeType)); // [3, 1, 3, 1]
+
+      // ==================
+      // navigating nodes
+
+      const box = document.querySelector(".box");
+      box.style.backgroundColor = "lightblue";
+      box.style.padding = "4px";
+
+      const chest = document.querySelector(".chest");
+      const storage = document.querySelector(".storage");
+
+      // get the parent node
+      console.log(box.parentNode);
+      // a node can contain,
+      // 1. element node 2. text nodes 3. comment nodes
+      console.log(Array.from(box.childNodes).map((n) => n));
+
+      // get first and last nodes
+      console.log(box.firstChild, box.lastChild); //first or last nodes, can be whitespace/text node
+
+      console.log(box.previousSibling);
+      console.log(box.nextSibling);
+
+      //if, you only want child element nodes, not text, comment and so on
+      console.log(box.children); // [div.chest, div.storage]
+
+      // create and add a node
+      const container = document.createElement("div");
+      container.innerHTML = "container";
+      container.style.backgroundColor = "pink";
+      document.body.appendChild(container);
+
+      const fridge = document.createElement("div");
+      fridge.textContent = "fridge";
+      document.body.appendChild(fridge);
+
+      // remove a node
+      // fridge.remove();
+
+      // insert before a node
+      const workbench = document.createElement("div");
+      workbench.innerHTML = "workbench";
+      workbench.style.background = "red";
+      box.insertBefore(workbench, chest);
+
+      //replace a child
+      const table = document.createElement("div");
+      table.innerHTML = "table";
+      box.replaceChild(table, storage);
+    </script>
+    <!-- module -->
+    <script type="module" src="./main.js"></script>
+
+    <!-- 
+    some, collections like: nodeList returned from DOM are live, so meaning: its length might changes while you are looping,
+    so, take a snapshot like this
+    Array.from(document.body.getElementsByTagName("img"))
+    -->
+  </body>
+</html>
