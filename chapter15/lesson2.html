@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>browser events</title>
+
+    <style>
+      #progress {
+        border-bottom: 4px solid red;
+        width: 0;
+
+        /* absolute: is positioned relative to it's nearest positioned ancestor or the view port if there no, parent = relative or something */
+        /* fixed is positioned relative to the view port, stays fixed as the page scrolls */
+        /* top left of view port */
+        position: fixed;
+        top: 0;
+        left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- <h1>browser events</h1> -->
+
+    <!-- scroll event:: scroll progress bar -->
+
+    <div id="progress"></div>
+
+    <script>
+      // document.body.style.height = "1000px";
+
+      function scrollProgressBar() {
+        document.body.appendChild(
+          document.createTextNode(
+            "fuck this shit i am out, your country is a shit hole.".repeat(
+              1000,
+            ),
+          ),
+        );
+
+        //our progress bar
+        const bar = document.querySelector("#progress");
+
+        // innerHight = is the visible height of the view port
+        // console.log(innerHeight);
+
+        // max page height, how much there is to scroll
+        // console.log(document.body.scrollHeight);
+
+        // how much we have scrolled down
+        // console.log(pageYOffset);
+
+        window.addEventListener("scroll", () => {
+          // distance to scroll = scrollHeight - visible height
+          const maxToScroll = document.body.scrollHeight - innerHeight;
+          // percentage, we have scrolled
+          // distance we have scrolled / total distance to scroll
+          const percent = `${(pageYOffset / maxToScroll) * 100}%`;
+
+          bar.style.width = percent;
+        });
+      }
+    </script>
+
+    <!-- showing help for focused field -->
+    <!-- focus and blur events do not bubble -->
+
+    <div>
+      name:
+      <input type="text" name="name" id="name" data-help="your full name" />
+    </div>
+
+    <div>
+      age:
+      <input type="text" name="age" id="age" data-help="your age in years" />
+    </div>
+
+    <!-- help pop up -->
+    <p id="help"></p>
+
+    <script>
+      function showFieldHelper() {
+        const helpEl = document.querySelector("#help");
+        const fields = document.querySelectorAll("input");
+
+        // set focus and blur events for all inputs
+        // fields is live data, we get an array snapshot
+        for (let field of Array.from(fields)) {
+          // focus
+          field.addEventListener("focus", (event) => {
+            // get the element data
+            const text = event.target.getAttribute("data-help");
+            // set the pop up text
+            helpEl.textContent = text;
+          });
+
+          // blur, happens, when element loses focus
+          field.addEventListener("blur", (event) => {
+            // clear popup text
+            helpEl.textContent = "";
+          });
+        }
+      }
+
+      // showFieldHelper();
+    </script>
+
+    <script>
+      // when page load
+      window.addEventListener("load", () => {
+        console.log("all elements in dom, are loaded");
+      });
+
+      // when page is closed
+      // user closes the page, or follows a link
+      window.addEventListener("beforeunload", () => {
+        console.log("right before user leaves the page");
+      });
+    </script>
+
+    <!-- web worker -->
+    <script>
+      const squareWorker = new Worker("./squareworker.js");
+      // console.log(squareWorker);
+      // listen for reply, after square operation is done!
+      squareWorker.addEventListener("message", (event) => {
+        // the worker responded: 100
+        console.log("the worker responded: ", event.data);
+      });
+
+      // now, we send messages,
+      squareWorker.postMessage(10);
+      squareWorker.postMessage(24);
+    </script>
+
+    <!-- debouncing and throttling -->
+
+    <!-- lets say we want to wait until user stops typing for half a second, before doing the action -->
+
+    <textarea name="editor" id="editor"></textarea>
+
+    <!-- debouncing -->
+    <script>
+      const textarea = document.querySelector("#editor");
+
+      let timeout = null; // setTimeout handle
+
+      // listen for input
+      editor.addEventListener("input", () => {
+        // if they type in under 500ms => clear the old timeout, and set a new one
+        clearTimeout(timeout);
+
+        timeout = setTimeout(() => {
+          // the idea of (debouncing), is:: we do this action, only when input events, stop arriving
+          console.log("typed!");
+        }, 1000);
+      });
+    </script>
+
+    <!-- another example of debounce -->
+    <!-- update new mousemove events, coordinates, only each 250ms, not each time that mousemove happens -->
+
+    <script>
+      function periodicMouseUpdate() {
+        //schedule an action, based on mousemove events
+        let scheduled = null;
+
+        //after 250 ms, schedule a new print, and set the schedule to null, so it schedules another timeout
+        window.addEventListener("mousemove", (event) => {
+          // we only set a timeout for print if schedule = null, and this only happens every 250ms
+          if (!scheduled) {
+            setTimeout(() => {
+              document.body.textContent = `mouse at ${scheduled.pageX}, ${scheduled.pageY}`;
+
+              // set it to null, so we can set another timeout
+              scheduled = null;
+            }, 250);
+          }
+
+          // each mouse move, we update scheduled to new event, so it is not null, and has the pageY and pageX
+          scheduled = event;
+        });
+      }
+
+      // periodicMouseUpdate();
+    </script>
+  </body>
+</html>
