@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>events</title>
+    <style>
+      body {
+        background: beige;
+        height: 200px;
+      }
+
+      /* for drawing dot */
+      .dot {
+        height: 8px;
+        width: 8px;
+        border-radius: 4px;
+        background: teal;
+        /* we want to draw our dot at any position on the doc */
+        position: absolute;
+      }
+
+      .box {
+        background-color: orange;
+        padding: 2px;
+      }
+      .inner {
+        padding: 4px;
+        background: red;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>events</h1>
+
+    <button id="btn" type="button">click</button>
+
+    <div class="box">
+      box
+      <div class="inner">inner</div>
+    </div>
+
+    <button type="button" onmousedown="console.log('mouse is down bitch')">
+      click me bitch
+    </button>
+
+    <script>
+      const btn = document.querySelector("#btn");
+
+      // handler
+      function handler(event) {
+        console.log(event);
+      }
+      btn.addEventListener("click", handler);
+      btn.removeEventListener("click", handler);
+
+      // mouse down event and checking for mouse buttons
+      btn.addEventListener("mousedown", (event) => {
+        // event type
+        console.log(event.type); // mouse down
+
+        if (event.button === 0) console.log("left button");
+        else if (event.button === 1) console.log("middle button");
+        else if (event.button === 2) console.log("right button");
+      });
+
+      // ======================
+
+      // event propagate
+      // event bubbling
+      // we can stop propagation, like this:
+      // event.stopPropagating()
+      const box = document.querySelector(".box");
+      const inner = document.querySelector(".inner");
+
+      // clicking .inner child propagates to .box
+      // box.addEventListener("click", () => {
+      //   console.log("box was clicked");
+      // });
+      // example of event propagation
+
+      // parent
+      box.addEventListener("mousedown", (event) => {
+        // where the event begins?
+        console.log("target: ", event.target);
+
+        console.log("from parent");
+      });
+
+      inner.addEventListener("mousedown", (event) => {
+        console.log("from inner");
+
+        // if a right click, stop propagation
+        if (event.button == 2) event.stopPropagation();
+      });
+
+      //
+    </script>
+
+    <div class="house">
+      house
+
+      <button type="button" class="room1">room1</button>
+      <button type="button" class="room2">room2</button>
+      <button type="button" class="room3">room3</button>
+    </div>
+    <!-- event delegation -->
+    <script>
+      const house = document.querySelector(".house");
+      // const room = document.querySelector("room")
+
+      // listen for click on all rooms in the house, by setting up an event listener on house
+      house.addEventListener("click", (event) => {
+        if (event.target.nodeName === "BUTTON") {
+          console.log("clicked", event.target.textContent);
+        }
+      });
+    </script>
+
+    <!-- 
+    events have default actions, like: click on a link => navigates
+    # we can stop the default action:
+    event.preventDefault()
+   -->
+
+    <!-- click and get coordinates -->
+    <script>
+      const drawDots = () => {
+        document.addEventListener("click", (event) => {
+          // clientX => relative to view-port
+          // pageX => relative to doc/page, so it considers how much we have scrolled down or to the right
+          //   console.log(event.clientX, event.pageX);
+
+          const dot = document.createElement("div");
+          dot.className = "dot";
+
+          // 4 is half of dot width or height
+          dot.style.left = event.pageX - 4 + "px";
+          dot.style.top = event.pageY - 4 + "px";
+
+          // position is relative and left and top are set, (top-left) of a div
+          document.body.appendChild(dot);
+        });
+      };
+    </script>
+
+    <!-- draggable and resizable bar -->
+
+    <p>drag the bar to change it's width</p>
+
+    <!-- bar -->
+    <div
+      class="bar"
+      style="background: orange; width: 60px; height: 20px"
+    ></div>
+
+    <script>
+      // current mouse x position
+      let lastX = null;
+      const bar = document.querySelector(".bar");
+
+      bar.addEventListener("mousedown", (event) => {
+        // check for left click
+        if (event.button === 0) {
+          // relative to view port
+          lastX = event.clientX;
+
+          //set mouse move event listener, when mouse down
+          window.addEventListener("mousemove", moved);
+
+          // stop default action of mousedown
+          event.preventDefault(); // action: selection
+        }
+      });
+
+      // remove mousemove, on mouse up
+      // bar.addEventListener("mouseup", (event) => {
+      //   window.removeEventListener("mousemove", moved);
+      // });
+
+      // move handler
+      function moved(event) {
+        // 1 = mouse down
+        // 0 = mouse up
+        if (event.buttons === 0) {
+          // mouse up, so remove the mousemove event
+          window.removeEventListener("mousemove", moved);
+        } else {
+          // distance, from last x to current x
+          const distance = event.clientX - lastX;
+          // new width of our bar,
+          // add distance mouse moved to current bar width, (might be negative)
+          // minimum width is 10px
+          const newWidth = Math.max(10, bar.offsetWidth + distance);
+
+          // apply new width
+          bar.style.width = newWidth + "px";
+          // set the lastX to currentX
+          lastX = event.clientX;
+        }
+      }
+    </script>
+  </body>
+</html>
