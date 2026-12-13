@@ -93,7 +93,7 @@ class Player {
     this.speed = speed;
 
     //  Player.prototype.size = new Vec(0.8, 1.5);
-    this.size = new Vector(0.5, 0.5);
+    this.size = new Vector(0.8, 1.5);
   }
 
   get type() {
@@ -108,8 +108,10 @@ class Player {
   ) {
     return new Player(
       // move the player, half unit up ?????
+      // this.size = new Vector(0.8, 1.5);
+      // so, player is 1.5 => we move it -0.5 up
       pos.plus(new Vector(0, -0.5)),
-      new Vector(0, 0), //init speed
+      new Vector(2, 0), //init speed
     );
   }
 }
@@ -121,14 +123,14 @@ class Coin {
   /**
    * @param {Vector} pos - current position (as it wobbles)
    * @param {Vector} basePos - original (coin fix pos)
-   * @param {any} wobble - current phase of animation
+   * @param {any} wobble - a value, 0 to 2PI, a point on circle
    */
   constructor(pos, basePos, wobble) {
     this.pos = pos;
     this.basePos = basePos;
     this.wobble = wobble;
     //  this.speed = speed;
-    this.size = new Vector(0.5, 0.5);
+    this.size = new Vector(0.2, 0.2);
   }
 
   get type() {
@@ -139,11 +141,13 @@ class Coin {
 
   /**@type {create} */
   static create(pos) {
-    // let basePos = pos.plus(new Vec(0.2, 0.1));
+    // move the original pos a bit for positioning the coin in cell
+    let basePos = pos.plus(new Vector(0.2, 0.1));
 
     return new Coin(
-      pos,
-      pos,
+      basePos,
+      basePos,
+      // basically: we start with random values, so coins spawn at different positions, in our cycle
       Math.random() * Math.PI * 2, //0-1 * 6.x //some random point on circle
     );
   }
@@ -330,13 +334,9 @@ class State {
 }
 
 const level = new Level(levelConfig);
-console.log(level.width, level.height);
-console.log(level.startActors);
-
-for (let actor of level.startActors) {
-  console.log(actor.type, actor.pos);
-}
 
 const game = State.start(level);
+
+console.log(game.level.startActors);
 console.log(game.player);
-console.log(game.status);
+console.log(game.actors);
