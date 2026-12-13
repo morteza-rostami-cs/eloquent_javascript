@@ -16,6 +16,24 @@ const levelConfig = `
 ......................
 `;
 
+// game coordinates:
+// 1 cell = 1 game unit
+
+// grid coordinates => (3, 2)
+
+// game coordinates (game unit) => (3.5, 2.7)
+
+// screen coordinates => (70px, 54px)
+
+// so if:: 1 game unit = 20px
+// screenX = gameX * cellWidth
+// screenY = gameY * cellHeight
+
+// pos.x * cellSize
+// pos.y * cellSize
+
+// for, actor.size => we also use, a vector width,height
+
 class Vector {
   /**
    * a 2d vector class
@@ -47,23 +65,133 @@ class Vector {
   }
 }
 
-/**@typedef {Player | Coin | Lava} Actor */
+/**@typedef {"stop" | "playing"} Status */
 
-/**@typedef {(pos: Vector, char: LevelCharValue)=>Actor} create */
+// /**@typedef {Player | Coin | Lava} ActorClass */
+
+/**
+ * @typedef {Object} Actor
+ * @property {Vector} pos - current position
+ * @property {Vector} size
+ * @property {"player" | "coin" | "lava"} type - actor category
+ * @property {()=>void} update - calc next actor state
+ */
+
+// /**@typedef {(pos: Vector, char: LevelCharValue)=>Actor} create */
+/**@typedef {(pos: Vector, char?: LevelChar) => Actor} create */
 
 class Player {
+  /**@type {"player"} */
+  #type = "player";
+
+  /**
+   * @param {Vector} pos - current position
+   * @param {Vector} speed - velocity vector
+   */
+  constructor(pos, speed) {
+    this.pos = pos;
+    this.speed = speed;
+
+    //  Player.prototype.size = new Vec(0.8, 1.5);
+    this.size = new Vector(0.5, 0.5);
+  }
+
+  get type() {
+    return this.#type;
+  }
+
+  update() {}
+
   /**@type {create} */
-  static create(pos, char) {}
+  static create(
+    pos, // player original grid position
+  ) {
+    return new Player(
+      // move the player, half unit up ?????
+      pos.plus(new Vector(0, -0.5)),
+      new Vector(0, 0), //init speed
+    );
+  }
 }
 
 class Coin {
+  /**@type {"coin"} */
+  #type = "coin";
+
+  /**
+   * @param {Vector} pos - current position (as it wobbles)
+   * @param {Vector} basePos - original (coin fix pos)
+   * @param {any} wobble - current phase of animation
+   */
+  constructor(pos, basePos, wobble) {
+    this.pos = pos;
+    this.basePos = basePos;
+    this.wobble = wobble;
+    //  this.speed = speed;
+    this.size = new Vector(0.5, 0.5);
+  }
+
+  get type() {
+    return this.#type;
+  }
+
+  update() {}
+
   /**@type {create} */
-  static create(pos, char) {}
+  static create(pos) {
+    // let basePos = pos.plus(new Vec(0.2, 0.1));
+
+    return new Coin(
+      pos,
+      pos,
+      Math.random() * Math.PI * 2, //0-1 * 6.x //some random point on circle
+    );
+  }
 }
 
 class Lava {
+  /**@type {"lava"} */
+  #type = "lava";
+
+  /**
+   * class represents 3 types of lava: horizontal, vertical, downward/dripping
+   * @param {Vector} pos
+   * @param {Vector} speed
+   * @param {Vector} [reset] - Optional, respawn position
+   */
+  constructor(pos, speed, reset = undefined) {
+    this.pos = pos;
+    this.speed = speed;
+    this.size = new Vector(0.5, 0.5);
+    // when it hits the ground, re-spawns at top again
+    this.reset = reset;
+  }
+
+  get type() {
+    return this.#type;
+  }
+
+  update() {}
+
   /**@type {create} */
-  static create(pos, char) {}
+  static create(pos, char) {
+    // horizontal lava
+    if (char === "=") {
+      //                            x-speed
+      return new Lava(pos, new Vector(2, 0));
+
+      // vertical lava
+    } else if (char === "|") {
+      //                                  y-speed
+      return new Lava(pos, new Vector(0, 2));
+    } else if (char === "v") {
+      // dripping lava, y-speed and a respawn position
+      return new Lava(pos, new Vector(0, 3), pos);
+    }
+
+    // lava char, must be one of the above
+    throw new Error("invalid lava type");
+  }
 }
 
 // character type
@@ -147,6 +275,7 @@ class Level {
 
           // create the actor object,
           // each object needs a create method, lava.create()
+          // we need to send in the actual char, "=", "|", "v", to know the type of lava
           const actor = type.create(pos, char);
 
           // push to starting actors
@@ -163,8 +292,51 @@ class Level {
       });
     });
 
-    console.log(this.rows);
+    //  console.log(this.rows);
   }
 }
 
-const l = new Level(levelConfig);
+// const l = new Level(levelConfig);
+
+class State {
+  /**
+   * game current state class
+   * @param {Level} level - game level start state
+   * @param {Actor[]} actors - current state of actors, eg: coins
+   * @param {Status} status - game status
+   */
+  constructor(level, actors, status) {
+    // background never changes, this.level.rows
+    this.level = level;
+    // actors will change
+    this.actors = actors;
+    this.status = status;
+
+    console.log(this.level.rows);
+  }
+
+  get player() {
+    return this.actors.find((a) => a.type === "player");
+  }
+
+  /**
+   * start a new game
+   * @param {Level} level - starting level
+   * @returns {State}
+   */
+  static start(level) {
+    return new State(level, level.startActors, "playing");
+  }
+}
+
+const level = new Level(levelConfig);
+console.log(level.width, level.height);
+console.log(level.startActors);
+
+for (let actor of level.startActors) {
+  console.log(actor.type, actor.pos);
+}
+
+const game = State.start(level);
+console.log(game.player);
+console.log(game.status);
