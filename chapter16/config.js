@@ -15,4 +15,12 @@ export const Status = /**@type {const} */ ({
 
 /**@typedef {(typeof Status)[keyof typeof Status]} StatusValue */
 
-// console.log(Status.)
+export const Elements = /**@type {const} */ ({
+  wall: "wall",
+  lava: "lava",
+  empty: "empty",
+  coin: "coin",
+  player: "player",
+});
+
+/**@typedef {(typeof Elements)[keyof typeof Elements]} TElements */

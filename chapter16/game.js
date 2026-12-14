@@ -1,9 +1,11 @@
 // @ts-check
 // chapter 16 :: project - a platform game
 
-import { Status } from "./config.js";
+import { overlap } from "./collision.js";
+import { Elements, Status } from "./config.js";
 
 /**@typedef {import("./config").StatusValue} StatusValue */
+/**@typedef {import("./config").TElements} TElements */
 
 // console.log("game");
 
@@ -75,11 +77,17 @@ class Vector {
  * @typedef {Object} Actor
  * @property {Vector} pos - current position
  * @property {Vector} size
- * @property {"player" | "coin" | "lava"} type - actor category
- * @property {()=>void} update - calc next actor state
+ * @property {TElements} type - actor category
+ * @property {update} update - calc next actor state
+ * @property {collide} collide - act to actors collision
  */
 
 // /**@typedef {(pos: Vector, char: LevelCharValue)=>Actor} create */
+
+/**@typedef {(state: State)=>State} collide */
+
+/**@typedef {(deltaTime: number, state: State, keys: string[]) => Actor } update */
+
 /**@typedef {(pos: Vector, char?: LevelChar) => Actor} create */
 
 class Player {
@@ -95,20 +103,26 @@ class Player {
     this.speed = speed;
 
     //  Player.prototype.size = new Vec(0.8, 1.5);
-    this.size = new Vector(0.8, 0.8);
+    this.size = new Vector(0.8, 1.5);
   }
 
   get type() {
     return this.#type;
   }
 
-  update() {}
+  /**@type {update}*/
+  update(deltaTime, state, keys) {}
+
+  /**@type {collide}*/
+  collide(state) {
+    // player does not need collide for now!!
+    return state;
+  }
 
   /**@type {create} */
   static create(
     pos, // player original grid position
   ) {
-    console.log(pos);
     return new Player(
       // move the player, half unit up ?????
       // this.size = new Vector(0.8, 1.5);
@@ -120,8 +134,8 @@ class Player {
 }
 
 class Coin {
-  /**@type {"coin"} */
-  #type = "coin";
+  // /**@type {Elements} */
+  #type = Elements.coin;
 
   /**
    * @param {Vector} pos - current position (as it wobbles)
@@ -133,14 +147,32 @@ class Coin {
     this.basePos = basePos;
     this.wobble = wobble;
     //  this.speed = speed;
-    this.size = new Vector(0.2, 0.2);
+    this.size = new Vector(0.6, 0.6);
   }
 
   get type() {
     return this.#type;
   }
 
-  update() {}
+  /**@type {update}*/
+  update(deltaTime, state, keys) {}
+
+  /**@type {collide} */
+  collide(state) {
+    // get other actors (skip, collide with myself), by reference
+    // also, this coin is removed
+    const filtered = state.actors.filter((a) => a !== this);
+    //current game status
+    let status = state.status;
+
+    //if no coin is left => win game!!
+    if (!filtered.some((a) => a.type === Elements.coin)) {
+      status = Status.won;
+    }
+
+    // return a new filtered actors, this coin is removed!
+    return new State(state.level, filtered, status);
+  }
 
   /**@type {create} */
   static create(pos) {
@@ -169,7 +201,7 @@ class Lava {
   constructor(pos, speed, reset = undefined) {
     this.pos = pos;
     this.speed = speed;
-    this.size = new Vector(0.5, 0.5);
+    this.size = new Vector(1, 1);
     // when it hits the ground, re-spawns at top again
     this.reset = reset;
   }
@@ -178,7 +210,14 @@ class Lava {
     return this.#type;
   }
 
-  update() {}
+  /**@type {update}*/
+  update(deltaTime, state, keys) {}
+
+  /**@type {collide} */
+  collide(state) {
+    // return last game state, with lost
+    return new State(state.level, state.actors, Status.lost);
+  }
 
   /**@type {create} */
   static create(pos, char) {
@@ -298,8 +337,49 @@ export class Level {
         return type;
       });
     });
+  }
 
-    //  console.log(this.rows);
+  /**
+   * (grid background collision)
+   * check if a rect.pos is inside our level, or out of bound
+   * also, search for a type, eg: if our rect colliding with a wall, return true
+   * @param {Vector} pos - top-left of a rect (eg: player)
+   * @param {Vector} size - rect width and height
+   * @param {TElements} type - background element
+   * @returns {boolean}
+   */
+  touches(pos, size, type) {
+    //xStart=2.4, xEnd=3.4 => this rect, on x-axis,
+    // is touching, from x=2 and (up to, including) x=4
+    // 0->1->2->3->4
+
+    const xStart = Math.floor(pos.x);
+    // top-left to top-right
+    const xEnd = Math.ceil(pos.x + size.x);
+
+    const yStart = Math.floor(pos.y);
+    // top + height
+    const yEnd = Math.ceil(pos.y + size.y);
+
+    // we loop from, rows and cols, all the cells that our rect touches
+    // check: out of bound
+    // check: out target type
+    for (let y = yStart; y < yEnd; y++) {
+      for (let x = xStart; x < xEnd; x++) {
+        // check if we are touching a cell, out of boundaries of level
+        const isOut = x < 0 || x >= this.width || y < 0 || y >= this.height;
+
+        // we treat outside as a "wall"
+        // if not out: get the cell value
+        const place = isOut ? Elements.wall : this.rows[y][x];
+
+        //check for our target, if any of the cells our rect touches, contains, eg: "wall" or something
+        if (place === type) return true;
+      }
+    }
+
+    // target not found
+    return false;
   }
 }
 
@@ -324,6 +404,48 @@ export class State {
 
   get player() {
     return this.actors.find((a) => a.type === "player");
+  }
+
+  /**
+   * update game state
+   * @param {number} time
+   * @param {any} keys
+   * @returns {State}
+   */
+  update(time, keys) {
+    // update actors
+    const actors = this.actors.map((actor) => actor.update(time, this, keys));
+
+    // create a new game state
+    let newState = new State(this.level, actors, this.status);
+
+    // check: game over!!, return last state
+    if (newState.status !== Status.playing) return newState;
+
+    const player = newState.player;
+
+    if (!player) throw new Error("in State.update, player is undefined");
+
+    // check: player touches background lava, (there is also: actor lava)
+    if (this.level.touches(player.pos, player.size, Elements.lava)) {
+      // player loses, return with last state
+      return new State(this.level, actors, Status.lost);
+    }
+
+    // check: if player collides with other actors
+    for (let actor of actors) {
+      // skip: player actor
+      if (actor.type === "player") continue;
+
+      // check: actor and player collision
+      if (overlap(actor, player)) {
+        // actor, decides what happens, eg: coin disappears
+        //collision, returns a new state
+        newState = actor.collide(newState);
+      }
+    }
+
+    return newState;
   }
 
   /**
