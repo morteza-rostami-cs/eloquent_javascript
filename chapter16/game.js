@@ -1,10 +1,14 @@
 // @ts-check
 // chapter 16 :: project - a platform game
 
+import { Status } from "./config.js";
+
+/**@typedef {import("./config").StatusValue} StatusValue */
+
 // console.log("game");
 
 // initial level state
-const levelConfig = `
+export const levelConfig = `
 ......................
 ..#................#..
 ..#..............=.#..
@@ -65,8 +69,6 @@ class Vector {
   }
 }
 
-/**@typedef {"stop" | "playing"} Status */
-
 // /**@typedef {Player | Coin | Lava} ActorClass */
 
 /**
@@ -93,7 +95,7 @@ class Player {
     this.speed = speed;
 
     //  Player.prototype.size = new Vec(0.8, 1.5);
-    this.size = new Vector(0.8, 1.5);
+    this.size = new Vector(0.8, 0.8);
   }
 
   get type() {
@@ -106,6 +108,7 @@ class Player {
   static create(
     pos, // player original grid position
   ) {
+    console.log(pos);
     return new Player(
       // move the player, half unit up ?????
       // this.size = new Vector(0.8, 1.5);
@@ -232,7 +235,7 @@ function isLevelChar(char) {
 // console.log(simpleLevelPlan);
 // an array containing the moving objects
 
-class Level {
+export class Level {
   /**
    * a class creating game state from level config
    * @param {string} config
@@ -302,12 +305,12 @@ class Level {
 
 // const l = new Level(levelConfig);
 
-class State {
+export class State {
   /**
    * game current state class
    * @param {Level} level - game level start state
    * @param {Actor[]} actors - current state of actors, eg: coins
-   * @param {Status} status - game status
+   * @param {StatusValue} status - game status
    */
   constructor(level, actors, status) {
     // background never changes, this.level.rows
@@ -329,14 +332,14 @@ class State {
    * @returns {State}
    */
   static start(level) {
-    return new State(level, level.startActors, "playing");
+    return new State(level, level.startActors, Status.playing);
   }
 }
 
-const level = new Level(levelConfig);
+// const level = new Level(levelConfig);
 
-const game = State.start(level);
+// const game = State.start(level);
 
-console.log(game.level.startActors);
-console.log(game.player);
-console.log(game.actors);
+// console.log(game.level.startActors);
+// console.log(game.player);
+// console.log(game.actors);

@@ -5,6 +5,67 @@
     <meta name="description" content="" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>a platform game</title>
+
+    <style>
+      .game {
+        /* in case our level is larger than view port */
+        /* for scrolling container with these:
+        this.dom.scrollLeft
+        this.dom.scrollTop
+        this.dom.clientWidth
+        this.dom.clientHeight
+        */
+        overflow: hidden;
+        max-width: 600px;
+        max-height: 450px;
+        /* position actors, relative to game_div, left-top corner */
+        position: relative;
+      }
+
+      /* fixed grid background */
+      .background {
+        background: rgb(52, 166, 251);
+        table-layout: fixed;
+        border-spacing: 2px;
+      }
+
+      .background td {
+        padding: 0;
+      }
+
+      .lava {
+        background: rgb(255, 100, 100);
+      }
+
+      .wall {
+        background: white;
+      }
+
+      /* dynamic actors, moving elements */
+
+      .actor {
+        /* so, we can position, based on x,y , using left, top*/
+        position: absolute;
+      }
+
+      .coin {
+        background: rgb(241, 229, 89);
+      }
+
+      .player {
+        background: rgb(64, 64, 64);
+      }
+
+      /* actors status */
+      .lost .player {
+        background: rgb(160, 64, 64);
+      }
+      .won .player {
+        box-shadow:
+          -4px -7px 8px white,
+          4px -7px 8px white;
+      }
+    </style>
   </head>
   <body>
     <script type="module" src="./main.js"></script>
