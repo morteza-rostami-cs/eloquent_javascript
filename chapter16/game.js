@@ -2,10 +2,21 @@
 // chapter 16 :: project - a platform game
 
 import { overlap } from "./collision.js";
-import { Elements, Status } from "./config.js";
+import {
+  Elements,
+  Status,
+  wobbleDist,
+  wobbleSpeed,
+  playerXSpeed,
+  gravity,
+  jumpSpeed,
+} from "./config.js";
+
+import { keys } from "./input.js";
 
 /**@typedef {import("./config").StatusValue} StatusValue */
 /**@typedef {import("./config").TElements} TElements */
+/**@typedef {import("./input.js").Keys} Keys */
 
 // console.log("game");
 
@@ -86,7 +97,7 @@ class Vector {
 
 /**@typedef {(state: State)=>State} collide */
 
-/**@typedef {(deltaTime: number, state: State, keys: string[]) => Actor } update */
+/**@typedef {(deltaTime: number, state: State, keys?: Keys) => Actor } update */
 
 /**@typedef {(pos: Vector, char?: LevelChar) => Actor} create */
 
@@ -111,7 +122,58 @@ class Player {
   }
 
   /**@type {update}*/
-  update(deltaTime, state, keys) {}
+  update(deltaTime, state, keys) {
+    // x speed is zero, unless we press, left, right keys
+    let xSpeed = 0;
+
+    if (!keys) throw new Error("in player.update, keys are undefined");
+
+    // console.log(keys);
+    // pressing, left, right, applies, -7 or +7 speed, nothing pressed = 0
+    if (keys.ArrowLeft) xSpeed -= playerXSpeed;
+    if (keys.ArrowRight) xSpeed += playerXSpeed;
+
+    // get, old position, we return this if nothing changes
+    let pos = this.pos;
+
+    // new x position
+    // apply dt, and grab some speed each frame, and apply to position
+    const movedX = pos.plus(new Vector(xSpeed * deltaTime, 0));
+
+    // if, our new position, does not go into a wall
+    // apply new pos
+    // apply old pos
+    if (!state.level.touches(movedX, this.size, Elements.wall)) {
+      pos = movedX; // apply new pos
+    }
+
+    // =========== move y / jump logic
+
+    // grab some gravity and apply to velocity, each frame
+    let ySpeed = this.speed.y + deltaTime * gravity;
+
+    // y position
+    // grab some velocity, and apply to position, each frame
+    const movedY = pos.plus(new Vector(0, ySpeed * deltaTime));
+
+    // if, y position, it is not in the wall, apply new y pos
+    if (!state.level.touches(movedY, this.size, Elements.wall)) {
+      pos = movedY;
+    } else if (keys.ArrowUp && ySpeed > 0) {
+      // we get here only
+      // if: hit a wall or floor
+      // if: ySpeed > 0 , meaning, we are going down
+      // and: arrow up is pressed
+      // in that case we can jump again
+      ySpeed = -jumpSpeed; // -17
+    } else {
+      // if: hit a wall or floor, cause: first clause runs, if we do not hit floor
+      // and not up key
+      ySpeed = 0; // clamp speed on floor or wall
+    }
+
+    return new Player(pos, new Vector(xSpeed, ySpeed));
+  }
 
   /**@type {collide}*/
   collide(state) {
@@ -155,7 +217,22 @@ class Coin {
   }
 
   /**@type {update}*/
-  update(deltaTime, state, keys) {}
+  update(deltaTime) {
+    // this.wobble, is a radian between 0 to 2pi or 6.x , we apply speed to it
+    // we apply speed , over time, to move our angle
+    const wobble = this.wobble + deltaTime * wobbleSpeed;
+
+    // -1 to +1 * scale factor
+    // apply wobbleDist, to effect the distance of wobble from zero
+    const wobblePos = Math.sin(wobble) * wobbleDist;
+
+    return new Coin(
+      // we go up, down on y-axis
+      this.basePos.plus(new Vector(0, wobblePos)),
+      this.basePos, // origin position is fixed
+      wobble, //radian angle
+    );
+  }
 
   /**@type {collide} */
   collide(state) {
@@ -211,7 +288,22 @@ class Lava {
   }
 
   /**@type {update}*/
-  update(deltaTime, state, keys) {}
+  update(deltaTime, state) {
+    // apply deltaTime * speed to position
+    // new position = old pos + speed * time
+    const newPos = this.pos.plus(this.speed.times(deltaTime));
+
+    if (!state.level.touches(newPos, this.size, Elements.wall)) {
+      // if not touching wall, return a new lava with new position, meaning we move -> basically we just applied dt to its current speed and direction
+      return new Lava(newPos, this.speed, this.reset);
+    } else if (this.reset) {
+      //now, if we hit a wall or floor, we get here, and if thi.reset not undefined (for dripping lava), respawn lava
+      return new Lava(this.reset, this.speed, this.reset);
+    } else {
+      // reverse lava direction , x or y , depending on speed/direction
+      return new Lava(this.pos, this.speed.times(-1));
+    }
+  }
 
   /**@type {collide} */
   collide(state) {
@@ -399,7 +491,7 @@ export class State {
     this.actors = actors;
     this.status = status;
 
-    console.log(this.level.rows);
+    // console.log(this.level.rows);
   }
 
   get player() {

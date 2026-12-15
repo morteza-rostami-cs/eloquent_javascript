@@ -24,3 +24,12 @@ export const Elements = /**@type {const} */ ({
 });
 
 /**@typedef {(typeof Elements)[keyof typeof Elements]} TElements */
+
+// coin wobble animation
+export const wobbleSpeed = 8;
+export const wobbleDist = 0.07;
+
+// player movement
+export const playerXSpeed = 7;
+export const gravity = 30;
+export const jumpSpeed = 17;
