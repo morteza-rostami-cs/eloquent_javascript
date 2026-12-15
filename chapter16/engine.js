@@ -3,7 +3,7 @@
 // import * as display from "./display.js";
 import { Status } from "./config.js";
 import { DOMDisplay, elt } from "./display.js";
-import { Level, levelConfig, State } from "./game.js";
+import { Level, level2Config, levelConfig, State } from "./game.js";
 import { keys, trackKeys } from "./input.js";
 
 /**@typedef {import("./config.js").StatusValue} StatusValue */
@@ -47,9 +47,10 @@ const keyboards = trackKeys(keys);
  * run one game level
  * @param {Level} level
  * @param {typeof DOMDisplay} Display
+ * @param {number} lives - player lives, for entire game
  * @returns {Promise<StatusValue>}
  */
-function runLevel(level, Display) {
+function runLevel(level, Display, lives) {
   // create a display, cause: we might have different displays, for DOM or canvas and so on
   const display = new Display(document.body, level);
 
@@ -60,15 +61,29 @@ function runLevel(level, Display) {
   // 1 second , to show game result , after win or lose
   let ending = 1;
 
+  let prevState = state;
+
   return new Promise((resolve) => {
     runAnimation((dt) => {
       // each frame happens here*******************
 
+      // keep track of old state, before update
+      prevState = state;
+
       //update game state (logical)
       state = state.update(dt, keyboards);
 
+      // the first time status becomes lost => run this once
+      if (prevState.status === Status.playing && state.status === Status.lost) {
+        // window.alert("fuck");
+        lives--;
+      }
+
       // update game display (visual)
       display.syncState(state);
+
+      // draw ui
+      display.drawUi(lives);
 
       if (state.status === Status.playing) {
         return true; //get the next frame, in loop
@@ -93,14 +108,34 @@ function runLevel(level, Display) {
  * @returns {Promise<void>}
  */
 async function runGame(plans, Display) {
+  // current game state:===========
+
+  // player lives
+  let lives = 3;
+
+  //=============
+
   // only go to next loop, if "won"
   //if, not increment level => loop runs the same level again! cause: plans[0]
   for (let level = 0; level < plans.length; ) {
+    // game over
+    if (lives <= 0) {
+      window.alert("Game Over!");
+      break;
+    }
+
+    // if not over, then run another level
     const status = await runLevel(
       // create level object from level string
       new Level(plans[level]),
       Display,
+      lives,
     );
+
+    // each time, we get, status = "lost" => remove one life
+    if (status === Status.lost) {
+      lives--;
+    }
 
     // if win, go to next level
     if (status === Status.won) level++;
@@ -109,4 +144,4 @@ async function runGame(plans, Display) {
   console.log("you have won");
 }
 
-runGame([levelConfig], DOMDisplay);
+runGame([levelConfig, level2Config], DOMDisplay);

@@ -153,6 +153,24 @@ DOMDisplay.prototype.syncState = function (state) {
 };
 
 /**
+ * draw ui elements inside game.div
+ * @param {number} lives
+ */
+DOMDisplay.prototype.drawUi = function (lives) {
+  const ui = document.createElement("div");
+  ui.className = "ui";
+
+  const livesEl = document.createElement("div");
+  livesEl.innerText = String(lives + " ❤️");
+  // livesEl.style.background = "red";
+  livesEl.style.padding = "3px";
+
+  ui.appendChild(livesEl);
+
+  this.dom.appendChild(ui);
+};
+
+/**
  * scroll game container and follow player around, keep it into view
  * @param {State} state
  *
