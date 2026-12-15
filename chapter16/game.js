@@ -1,7 +1,7 @@
 // @ts-check
 // chapter 16 :: project - a platform game
 
-import { overlap } from "./collision.js";
+import { bottomToTop, overlap } from "./collision.js";
 import {
   Elements,
   Status,
@@ -11,6 +11,7 @@ import {
   gravity,
   jumpSpeed,
 } from "./config.js";
+import { Vector } from "./vector.js";
 
 import { keys } from "./input.js";
 
@@ -18,108 +19,29 @@ import { keys } from "./input.js";
 /**@typedef {import("./config").TElements} TElements */
 /**@typedef {import("./input.js").Keys} Keys */
 
-// console.log("game");
-
-// initial level state
-export const levelConfig = `
-......................
-..#................#..
-..#..............=.#..
-..#.........o.o....#..
-..#.@......#####...#..
-..#####............#..
-......#++++++++++++#..
-......##############..
-......................
-`;
-
-export const level2Config = `
-..................................
-..#..........................#....
-..#........o..............o...#...
-..#.....######......o...####..#...
-..#.@........#...#####........#...
-..#####......#...........|....#...
-......#..o...#..o.....####....#...
-......####...####..............#..
-......#...........++++.........#..
-......#..o....#######....o.....#..
-......#..................###...#..
-......##########################..
-..................................
-`;
-
-// game coordinates:
-// 1 cell = 1 game unit
-
-// grid coordinates => (3, 2)
-
-// game coordinates (game unit) => (3.5, 2.7)
-
-// screen coordinates => (70px, 54px)
-
-// so if:: 1 game unit = 20px
-// screenX = gameX * cellWidth
-// screenY = gameY * cellHeight
-
-// pos.x * cellSize
-// pos.y * cellSize
-
-// for, actor.size => we also use, a vector width,height
-
-class Vector {
-  /**
-   * a 2d vector class
-   * @param {number} x - x component of vector
-   * @param {number} y
-   */
-  constructor(x, y) {
-    // these are grid positions, not screen
-    this.x = x;
-    this.y = y;
-  }
-
-  /**
-   * vector addition, tail to head, shortcut, add to move
-   * @param {Vector} other
-   * @returns {Vector} - movement vector
-   */
-  plus(other) {
-    return new Vector(this.x + other.x, this.y + other.y);
-  }
-
-  /**
-   * scaling vectors
-   * @param {number} factor - scaler
-   * @returns {Vector}
-   */
-  times(factor) {
-    return new Vector(this.x * factor, this.y * factor);
-  }
-}
-
 // /**@typedef {Player | Coin | Lava} ActorClass */
 
 /**
  * @typedef {Object} Actor
  * @property {Vector} pos - current position
+ * @property {Vector} [speed] - velocity
  * @property {Vector} size
  * @property {TElements} type - actor category
  * @property {update} update - calc next actor state
  * @property {collide} collide - act to actors collision
+ * @property {die} [die] - enemy dies
  */
-
-// /**@typedef {(pos: Vector, char: LevelCharValue)=>Actor} create */
 
 /**@typedef {(state: State)=>State} collide */
 
 /**@typedef {(deltaTime: number, state: State, keys?: Keys) => Actor } update */
 
+/**@typedef {(state: State) => State } die */
+
 /**@typedef {(pos: Vector, char?: LevelChar) => Actor} create */
 
 class Player {
-  /**@type {"player"} */
-  #type = "player";
+  #type = Elements.player;
 
   /**
    * @param {Vector} pos - current position
@@ -282,8 +204,7 @@ class Coin {
 }
 
 class Lava {
-  /**@type {"lava"} */
-  #type = "lava";
+  #type = Elements.lava;
 
   /**
    * class represents 3 types of lava: horizontal, vertical, downward/dripping
@@ -348,6 +269,59 @@ class Lava {
   }
 }
 
+class Monster {
+  #type = Elements.enemy;
+
+  /**
+   * @param {Vector} pos
+   * @param {Vector} speed
+   */
+  constructor(pos, speed) {
+    this.pos = pos;
+    this.speed = speed;
+    this.size = new Vector(1, 1);
+  }
+
+  get type() {
+    return this.#type;
+  }
+
+  /**@type {update} */
+  update(deltaTime, state) {
+    const dt = deltaTime;
+
+    const newPos = this.pos.plus(this.speed.times(dt));
+
+    if (!state.level.touches(newPos, this.size, Elements.wall)) {
+      return new Monster(newPos, this.speed);
+    } else {
+      //if collide with walls, (it only moves horizontal) => reverse direction
+      return new Monster(this.pos, this.speed.times(-1));
+    }
+  }
+
+  /**@type {die} */
+  die(state) {
+    // overlap can mean: lost
+    // we handle bottom to top check, inside state.update
+
+    // remove the current enemy, he died
+    const filtered = state.actors.filter((a) => a !== this);
+    return new State(state.level, filtered, state.status);
+  }
+
+  /**@type {collide} */
+  collide(state) {
+    // overlap can mean: lost
+    return new State(state.level, state.actors, Status.lost);
+  }
+
+  /**@type {create} */
+  static create(pos) {
+    return new Monster(pos, new Vector(1, 0));
+  }
+}
+
 // character type
 const levelChars = {
   ".": "empty",
@@ -358,6 +332,7 @@ const levelChars = {
   "=": Lava,
   "|": Lava,
   v: Lava,
+  e: Monster,
 };
 
 /** type for keys
@@ -542,8 +517,19 @@ export class State {
 
     // check: if player collides with other actors
     for (let actor of actors) {
+      // if(actor === undefined) throw new
       // skip: player actor
       if (actor.type === "player") continue;
+
+      // check: for bottom to top, proximity!!!!!!
+
+      if (actor.type === "enemy" && bottomToTop(player, actor)) {
+        console.log("hit on enemy");
+        if (!actor.die) throw new Error("enemy has no die method");
+        newState = actor.die(newState);
+        // no need for collision, we killed the enemy
+        continue;
+      }
 
       // check: actor and player collision
       if (overlap(actor, player)) {

@@ -1,9 +1,9 @@
 //@ts-check
 
 // import * as display from "./display.js";
-import { Status } from "./config.js";
+import { level2Config, levelConfig, Status } from "./config.js";
 import { DOMDisplay, elt } from "./display.js";
-import { Level, level2Config, levelConfig, State } from "./game.js";
+import { Level, State } from "./game.js";
 import { keys, trackKeys } from "./input.js";
 
 /**@typedef {import("./config.js").StatusValue} StatusValue */
@@ -155,8 +155,6 @@ function runLevel(level, Display, lives) {
 
       if (event.key === keys.Escape) {
         paused = !paused;
-        console.log(paused);
-        // window.alert("game paused");
       }
 
       if (paused) pause();

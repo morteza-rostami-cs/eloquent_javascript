@@ -130,7 +130,31 @@ v => dripping lava
 #======================
 #======================
 #======================
+#======================
+#======================
+#======================
+#======================
+#======================
 
+#exercise: adding a monster
 
+# add an enemy actor, called monster
+
+# requirements:
+- create a new monster class
+- Monster is an Actor
+- has position and size
+- it only move on x-axis (horiz)
+- it most not move through walls
+- it does not need to fall, due to gravity
+- spawns at a fixed position away from player
+- it follows the player, by changing horizontal direction
+- player jumping on top of the monster, kills it
+- on kill, monster disappears from game
+- player loses => if touching the monster from any other direction, except, bottom to top
+- if killed by monster, game.state = "lost"
+
+# kill monster:
+   - bottom of player should be close to top of the monster
 
 -->
