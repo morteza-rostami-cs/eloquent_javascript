@@ -11,18 +11,27 @@ import { keys, trackKeys } from "./input.js";
 /**
  * run animation loop, and pass dt
  * @param {(dt: number)=>boolean} frameFunc
- * @returns {void}
+ * @returns {{pause: ()=>void, resume: ()=>void}}
  */
 function runAnimation(frameFunc) {
   // at first is null, until we get our first timestamp
   /**@type {number | null} */
   let lastTime = null;
 
+  /**@type {number | null} */
+  let frameId = null;
+  let paused = false;
+
   /**
    * game loop
    * @param {number} timestamp
    */
   function frame(timestamp) {
+    // reset previous frameId
+    frameId = null;
+    // break the loop on pause
+    if (paused) return;
+
     // deltaTime
     // we clamp it to 100 for preventing spikes
     if (lastTime !== null) {
@@ -33,15 +42,44 @@ function runAnimation(frameFunc) {
     }
 
     lastTime = timestamp;
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
+  }
+
+  /**
+   * pause/stop animation
+   * @returns {void}
+   */
+  function pause() {
+    // if is already paused
+    if (paused && frameId === null) return;
+
+    paused = true; // this breaks the loop
+    // clean up
+    if (frameId !== null) {
+      cancelAnimationFrame(frameId);
+    }
+    frameId = null;
+    lastTime = null; // clean old frame time, prevent huge dt spike
+  }
+
+  /**
+   * resume/start animation loop
+   * @returns {void}
+   */
+  function resume() {
+    // if loop is not paused, return
+    if (!paused && frameId !== null) return;
+
+    paused = false; //start the loop
+    lastTime = null;
+    frameId = requestAnimationFrame(frame);
   }
 
   // initial game loop call
-  requestAnimationFrame(frame);
-}
+  resume();
 
-// set up event keys
-const keyboards = trackKeys(keys);
+  return { pause, resume };
+}
 
 /**
  * run one game level
@@ -61,17 +99,21 @@ function runLevel(level, Display, lives) {
   // 1 second , to show game result , after win or lose
   let ending = 1;
 
+  // keep last state, before update, just for comparing with new state, and run something once
   let prevState = state;
 
+  // set up event keys
+  const { down, clean } = trackKeys(keys);
+
   return new Promise((resolve) => {
-    runAnimation((dt) => {
+    const { pause, resume } = runAnimation((dt) => {
       // each frame happens here*******************
 
       // keep track of old state, before update
       prevState = state;
 
       //update game state (logical)
-      state = state.update(dt, keyboards);
+      state = state.update(dt, down);
 
       // the first time status becomes lost => run this once
       if (prevState.status === Status.playing && state.status === Status.lost) {
@@ -95,9 +137,35 @@ function runLevel(level, Display, lives) {
         display.clear();
         // resolve promise, with game state: win, lose
         resolve(state.status);
+
+        // clean down keys events
+        clean();
+
+        // clean paused esc key handler
+        removeEventListener("keydown", pausedHandler);
+
         return false; // stop loop
       }
     });
+
+    /**@param {KeyboardEvent} event  */
+    function pausedHandler(event) {
+      // escape, same key press on one keydown
+      if (event.repeat) return;
+
+      if (event.key === keys.Escape) {
+        paused = !paused;
+        console.log(paused);
+        // window.alert("game paused");
+      }
+
+      if (paused) pause();
+      else resume();
+    }
+
+    //esc event listener
+    let paused = false;
+    window.addEventListener("keydown", pausedHandler);
   });
 }
 

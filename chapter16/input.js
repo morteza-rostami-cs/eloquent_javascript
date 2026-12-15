@@ -1,19 +1,20 @@
 // @ts-check
 
-/** @typedef {{ ArrowLeft: boolean, ArrowRight: boolean, ArrowUp: boolean, ArrowDown: boolean }} Keys */
+/** @typedef {{ ArrowLeft: string, ArrowRight: string, ArrowUp: string, ArrowDown: string, Escape: string }} Keys */
 
 /** @type {Keys} */
 export const keys = {
-  ArrowLeft: false,
-  ArrowRight: false,
-  ArrowUp: false,
-  ArrowDown: false,
+  ArrowLeft: "ArrowLeft",
+  ArrowRight: "ArrowRight",
+  ArrowUp: "ArrowUp",
+  ArrowDown: "ArrowDown",
+  Escape: "Escape",
 };
 
 /**
  * keep track of pressed keys, by switching, true or false
  * @param {Keys} keys - tracked keys {ArrowUp: false}
- * @returns {Keys}
+ * @returns {{down: Keys, clean: ()=>void}}
  */
 export function trackKeys(keys) {
   // keep keys down
@@ -37,5 +38,16 @@ export function trackKeys(keys) {
   window.addEventListener("keydown", track);
   window.addEventListener("keyup", track);
 
-  return keysDown;
+  /**
+   * clean up event listeners
+   */
+  function clean() {
+    window.removeEventListener("keydown", track);
+    window.removeEventListener("keyup", track);
+  }
+
+  return {
+    down: keysDown,
+    clean,
+  };
 }
