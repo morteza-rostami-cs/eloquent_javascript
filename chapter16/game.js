@@ -40,7 +40,7 @@ import { keys } from "./input.js";
 
 /**@typedef {(pos: Vector, char?: LevelChar) => Actor} create */
 
-class Player {
+export class Player {
   #type = Elements.player;
 
   /**

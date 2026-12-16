@@ -1,6 +1,7 @@
 //@ts-check
 
 // import * as display from "./display.js";
+import { CanvasDisplay } from "./canvas.js";
 import { level2Config, levelConfig, Status } from "./config.js";
 import { DOMDisplay, elt } from "./display.js";
 import { Level, State } from "./game.js";
@@ -84,7 +85,7 @@ function runAnimation(frameFunc) {
 /**
  * run one game level
  * @param {Level} level
- * @param {typeof DOMDisplay} Display
+ * @param {typeof DOMDisplay | typeof CanvasDisplay} Display
  * @param {number} lives - player lives, for entire game
  * @returns {Promise<StatusValue>}
  */
@@ -170,7 +171,7 @@ function runLevel(level, Display, lives) {
 /**
  * run multiple levels, if you win: go to next level
  * @param {string[]} plans
- * @param {typeof DOMDisplay} Display - it should be a more general type later
+ * @param {typeof DOMDisplay | typeof CanvasDisplay} Display - it should be a more general type later
  * @returns {Promise<void>}
  */
 async function runGame(plans, Display) {
@@ -210,4 +211,5 @@ async function runGame(plans, Display) {
   console.log("you have won");
 }
 
-runGame([levelConfig, level2Config], DOMDisplay);
+// runGame([levelConfig, level2Config], DOMDisplay);
+runGame([levelConfig, level2Config], CanvasDisplay);
