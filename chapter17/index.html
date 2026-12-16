@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>learning canvas</title>
+
+    <style>
+      .container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <svg
+        width="100"
+        height="100"
+        viewBox="0 0 100 100"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r="45"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          class="circle"
+        />
+      </svg>
+
+      <script>
+        // color svg circle
+        const circle = document.querySelector(".circle");
+        circle.setAttribute("fill", "cyan");
+      </script>
+
+      <canvas></canvas>
+      <script>
+        const canvas = document.querySelector("canvas");
+        canvas.width = 300;
+        canvas.height = 200;
+        canvas.style.background = "lightgray";
+        const ctx = canvas.getContext("2d");
+
+        function foo() {
+          // we draw with ctx
+          ctx.fillStyle = "lightgreen";
+
+          ctx.strokeStyle = "red";
+          ctx.lineWidth = 1;
+          ctx.fillRect(10, 10, 20, 10);
+
+          // width and height for rect
+          const rect = {
+            w: 20,
+            h: 10,
+          };
+
+          // center of canvas for rect
+          const screenCenterX = canvas.width / 2 - rect.w / 2;
+          const screenCenterY = canvas.height / 2 - rect.h / 2;
+
+          // draw a bordered rect in the center of screen
+          ctx.strokeRect(screenCenterX, screenCenterY, 20, 10);
+
+          // draw lines
+          ctx.beginPath();
+
+          // draw a line, every 10 y units, going down
+          for (let y = 10; y < 100; y += 10) {
+            // go to,  x, y=? =>so, y is changing not x
+            ctx.moveTo(10, y);
+            // draw a line to,
+            //         x, y=?
+            ctx.lineTo(90, y);
+          }
+
+          ctx.stroke();
+        }
+
+        function goo() {
+          // triangle
+          ctx.moveTo(50, 10);
+          ctx.lineTo(10, 70);
+          ctx.lineTo(90, 70);
+
+          //  ctx.closePath();
+          //  even with 2 lines, fill some how completes the shape
+          ctx.fill();
+        }
+
+        //   goo();
+
+        function lala() {
+          ctx.beginPath();
+
+          // draw a curve
+          ctx.moveTo(10, 90);
+          ctx.quadraticCurveTo(
+            // these two, are more like a center point for our curve
+            10, //controlX
+            10, // controlY
+            140, // destinationX
+            89, // destinationY
+          );
+
+          ctx.stroke();
+        }
+
+        //   lala();
+
+        function gel() {
+          // Bezier curve
+          ctx.beginPath();
+
+          ctx.moveTo(10, 90);
+          ctx.bezierCurveTo(
+            10, //control1x
+            10, // control1y
+            90, // control2x
+            10, // control2y
+            50, // destinationX
+            90, // destinationY
+          );
+          ctx.stroke();
+        }
+
+        //   gel();
+
+        function arc() {
+          ctx.beginPath();
+
+          ctx.arc(
+            50, // center x
+            50, // center y
+            40, // radius
+            0, // start angle
+            2 * Math.PI, //end angle
+          );
+          ctx.stroke();
+        }
+
+        //   arc();
+      </script>
+
+      <!-- pie chart -->
+      <script>
+        // our data sample
+        const results = [
+          { name: "Satisfied", count: 1043, color: "lightblue" },
+          { name: "Neutral", count: 563, color: "lightgreen" },
+          { name: "Unsatisfied", count: 510, color: "pink" },
+          { name: "No comment", count: 175, color: "silver" },
+        ];
+
+        // we want to draw a pie chart
+        // we need to calc, what slice (radian) of circle, each result in our data sample occupies
+        // formula: slice_angle = count / total responses * 2pi
+        // basically: full circle is 2pi, and we grab a percentage of it
+
+        function drawPie() {
+          const total = results.reduce((a, { count }) => {
+            return a + count;
+          }, 0);
+
+          //  draw chart
+          function drawChart() {
+            // starting angle, start at 90deg
+            let currentAngle = -0.5 * Math.PI;
+
+            for (let result of results) {
+              // angle for each slice/ result
+              const sliceAngle = (result.count / total) * 2 * Math.PI;
+
+              ctx.beginPath();
+              ctx.arc(
+                100, //x
+                100, //y
+                100, // radius
+                currentAngle, // start
+                currentAngle + sliceAngle, //end
+              );
+
+              // move the current angle to beginning of next slice
+              currentAngle += sliceAngle;
+
+              // draws line from arc's end points to center of circle
+              ctx.lineTo(100, 100);
+              ctx.fillStyle = result.color;
+              ctx.fill();
+            }
+          }
+
+          drawChart();
+        }
+
+        //   drawPie();
+
+        function drawText(str) {
+          ctx.font = "28px Georgia";
+          ctx.fillStyle = "fuchsia";
+          // y, is the position of the line text stands on, not top-left
+          // we can change text alignment
+          //  ctx.textAlign = "center";//horiz
+          ctx.Baseline = "middle"; // vertical
+
+          ctx.fillText(str, 10, 50);
+        }
+
+        //   drawText("fuck");
+
+        function drawImg(path) {
+          if (!path) throw new Error("provide img path");
+
+          const img = document.createElement("img");
+          img.src = path; // async
+
+          // we have to wait for image to load
+          img.addEventListener("load", () => {
+            // on load draw images
+            for (let x = 10; x < 200; x += 30) {
+              // just changing x position
+              ctx.drawImage(
+                img,
+                x,
+                10,
+
+                50, // width
+                100, // height
+              );
+            }
+          });
+        }
+
+        //   drawImg("../images.jpeg");
+
+        function sprite(path) {
+          if (!path) throw new Error("provide img path");
+
+          const img = document.createElement("img");
+          img.src = path; // async
+
+          const spriteW = 40;
+          const spriteH = 60;
+
+          // our sprite, is bunch of images aligned horizontally
+          //  eg: image1 => image 2 => image 3 ...
+          // we have to move view port on image, horizontally to get each image
+
+          //so, we start at x=0, the beginning of our sprite
+          //  cycle goes, 0 to 7
+          let cycle = 0; // 0 * spriteW = 0
+          const interval = 120; // ms
+
+          img.addEventListener("load", () => {
+            setInterval(() => {
+              // clear canvas, and x=0 and y=0
+              ctx.clearRect(
+                0,
+                0,
+                spriteW,
+                spriteH, // width of area we clean
+              );
+
+              ctx.drawImage(
+                img,
+                //sprite position
+                // we move this to the right
+                cycle * spriteW, // x of our view on image
+                0, // y must be fixed
+                // size of view on image
+                spriteW,
+                spriteH, // source: third sprite
+                // canvas position
+                0,
+                0,
+                // size of canvas drawing area
+                spriteW,
+                spriteH, // destination: canvas position
+              );
+
+              // we want: 0 * 20 = 20 and 1 * 20 = 40 , so our camera moves to right
+              // 1 / 8 = 1, 2 / 8 = 2 ... 8 / 8 = 0
+              // 1 / 8 = 0 * 8 = 0 , 1 - 0 = 1
+              // this gives us a cycle for 8 images
+              cycle = (cycle + 1) % 8;
+            }, interval);
+          });
+        }
+
+        //   sprite("../player_big.png");
+
+        function transform() {
+          // circle here is,
+          // 3 times as wide
+          // half as tall
+          //  ctx.scale(3, 0.5);
+
+          //  moves the origin
+          ctx.translate(50, 50); // so, origin is 50, 50
+          //  rotate around origin
+          ctx.rotate(Math.PI / 4);
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 40, 0, 2 * Math.PI);
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        transform();
+      </script>
+    </div>
+  </body>
+</html>
