@@ -302,7 +302,7 @@
           //  ctx.scale(3, 0.5);
 
           //  moves the origin
-          ctx.translate(50, 50); // so, origin is 50, 50
+          // ctx.translate(50, 50); // so, origin is 50, 50
           //  rotate around origin
           ctx.rotate(Math.PI / 4);
 
@@ -312,7 +312,94 @@
           ctx.stroke();
         }
 
-        transform();
+        // transform();
+
+        // flip horizontally, around an x point
+        function flipH(context, aroundX, draw) {
+          // save canvas state in a stack
+          context.save();
+
+          // move origin, to 100,0
+          context.translate(aroundX, 0);
+          // flip horizontally, using -1
+          context.scale(-1, 1);
+          // mirror the original image position on canvas
+          context.translate(-aroundX, 0);
+
+          draw(); // draw flipped image
+
+          context.restore(); // restore last saved state
+        }
+
+        function flipImg(path) {
+          if (!path) throw new Error("provide img path");
+
+          const img = document.createElement("img");
+          img.src = path; // async
+
+          const imageX = 100;
+          // just some rect for debug
+          ctx.fillStyle = "red";
+          // ctx.rect(imageX, 0, 10, 10);
+          ctx.fillRect(imageX, 0, 10, 10);
+
+          function draw() {
+            // we have to wait for image to load
+            ctx.drawImage(
+              img,
+              0,
+              10,
+
+              50, // width
+              100, // height
+            );
+          }
+
+          // run a flipped image
+          img.addEventListener("load", () => flipH(ctx, imageX, draw));
+
+          // run this normally
+          img.addEventListener("load", () => {
+            ctx.drawImage(
+              img,
+              0,
+              10,
+
+              50, // width
+              100, // height
+            );
+          });
+        }
+
+        // flipImg("../images.jpeg");
+
+        // ============ transform + recursion
+
+        function branch(
+          length, // length of current branch
+          angle, // the angle separating branches
+          scale, // how much shorter each branch child becomes
+        ) {
+          ctx.fillRect(0, 0, 1, length);
+
+          if (length < 8) return;
+
+          ctx.save();
+
+          ctx.translate(0, length);
+          ctx.rotate(-angle);
+          branch(length * scale, angle, scale);
+
+          ctx.rotate(2 * angle);
+          branch(length * scale, angle, scale);
+
+          ctx.restore();
+        }
+
+        ctx.translate(100, 0);
+        branch(20, 0.5, 0.8);
+
+        //
       </script>
     </div>
   </body>
