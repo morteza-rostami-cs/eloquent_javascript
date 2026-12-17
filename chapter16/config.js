@@ -3,7 +3,11 @@
 // so, 1 * 20 = 20 , 2 * 20 = 40, .5 * 20 = 10 and so on
 // also
 // level.width * SCALE = screen width
-export const SCALE = 20;
+export const SCALE = 40;
+
+// player sprite width and height
+export const frameWidth = 48;
+export const frameHeight = 60;
 
 // game state
 

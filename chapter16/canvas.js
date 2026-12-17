@@ -1,6 +1,6 @@
 // @ts-check
 
-import { Elements, SCALE, Status } from "./config.js";
+import { Elements, frameHeight, frameWidth, SCALE, Status } from "./config.js";
 import { Level, Player } from "./game.js";
 
 /**@typedef {import("./game.js").State} State */
@@ -74,7 +74,7 @@ export class CanvasDisplay {
     this.playerSprite.src = "../player_big.png";
 
     // we use this to get the image width, by adding it to, sprite bounding box width
-    this.playerXOverlap = 8;
+    // this.playerXOverlap = 4;
   }
 
   /**
@@ -87,9 +87,9 @@ export class CanvasDisplay {
    */
   drawPlayer(player, x, y, width, height) {
     // we increase width for image, cause collision box is smaller
-    width += this.playerXOverlap * 2; // increase by 8px
+    // width += this.playerXOverlap * 2; // increase by 8px
     // shift x pos by 4px to left, to align image with collision box
-    x -= this.playerXOverlap;
+    // x -= this.playerXOverlap;
 
     if (!player?.speed) throw new Error("player does not have a prop speed");
 
@@ -128,20 +128,45 @@ export class CanvasDisplay {
       // here: / 100 , just gives us a longer sprite frame, cause: from 0ms to 100 , we get 0 % 8 = 0 => which is frame one or our sprite
     }
 
+    // size of image drawing area on canvas, for now: set it based on bounding box
+    const drawWidth = width + 5;
+    const drawHeight = height;
+
+    // draw player sprite here, align horizontally, and with bottom of collision box
+    const drawX = x + (width - drawWidth) / 2;
+    const drawY = y + height - drawHeight;
+
     this.cx.save();
 
     // flip player to face left
     if (this.flipPlayer) {
       flipH(
         this.cx,
-        x + width / 2, //center of player
+        // x + width / 2, //center of player
+        drawX + drawWidth / 2,
       );
     }
 
-    const tileX = tile * width;
+    // const tileX = tile * width;
+    // console.log(tileX, tile);
 
     // draw flipped player
-    this.cx.drawImage(this.playerSprite, tileX, 0, 30, 70, x, y, 30, 30);
+    //this.cx.drawImage(
+    //   otherSprites,
+    //   tileX, 0, width, height,
+    //   x, y, width, height
+    // );
+    this.cx.drawImage(
+      this.playerSprite,
+      tile * frameWidth,
+      0,
+      frameWidth,
+      frameHeight,
+      drawX,
+      drawY,
+      drawWidth,
+      drawHeight,
+    );
 
     // for frames that there no flip, we just render the player normally
     this.cx.restore();
@@ -166,7 +191,7 @@ export class CanvasDisplay {
       } else {
         // other actors, coin , lava etc...
         // each sprite tile width is 40px
-        const tileX = (actor.type === Elements.coin ? 2 : 1) * SCALE * 2;
+        const tileX = (actor.type === Elements.coin ? 2 : 1) * SCALE;
 
         this.cx.drawImage(
           this.sprites,
@@ -229,7 +254,7 @@ export class CanvasDisplay {
         // if laval, pick the second sprite, and if wall , first sprite
         // scale = 20px, each sprite width is 20px
         //each sprite image, is 40px, for some reason
-        const tileX = tile === Elements.lava ? SCALE * 2 : 0;
+        const tileX = tile === Elements.lava ? SCALE : 0;
         // const tileX = 40;
 
         this.cx.drawImage(
