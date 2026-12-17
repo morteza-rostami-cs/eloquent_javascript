@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>http and forms</title>
+  </head>
+  <body>
+    <form method="get" action="example/message.html">
+      <p>Name: <input type="text" name="name" autofocus /></p>
+
+      <p>
+        Message:<br />
+        <textarea name="message"></textarea>
+      </p>
+
+      <p><button type="submit">Send</button></p>
+    </form>
+
+    <script>
+      document.querySelector("input").focus();
+
+      console.log(document.activeElement.tagName); // INPUT
+
+      document.querySelector("input").blur();
+
+      console.log(document.activeElement.tagName); //BODY
+    </script>
+
+    <!-- 
+    GET /example/message.html?name=Jean&message=Yes%3F HTTP/1.1
+
+    /example/message.html?name=Jean&message=Yes%3F
+    └────── path ────────┘ └──── query string ────┘
+
+     -->
+
+    <script>
+      // some chars are encodes inside url
+      console.log(encodeURIComponent("Yes?")); //Yes%3F
+      console.log(decodeURIComponent("Yes%3F")); // Yes?
+
+      // =======fetch
+
+      // responses like 404, do resolve the promise and you get a response
+      // only things like server can not be reaches and so on, might fail and reject the promise => and go to catch clause
+
+      // js fetch request
+      const url = "https://jsonplaceholder.typicode.com/posts/1";
+      fetch(url)
+        .then((response) => {
+          console.log(response.status); //200
+
+          console.log(response.headers.get("Content-Type"));
+          // application/json; charset=utf-8
+
+          console.log(response.ok); //true
+
+          // reading response body, returns another Promise
+
+          //read response body as text
+          //  return response.text();
+          //  .text() and .json(), they return another promise, and wait for response body to resolve!!
+          return response.json();
+        })
+        .then((json) => console.log(json));
+    </script>
+
+    <script>
+      const create = "https://jsonplaceholder.typicode.com/posts";
+      fetch(create, {
+        method: "POST",
+        body: JSON.stringify({
+          title: "foo",
+          body: "bar",
+          userId: 1,
+        }),
+        headers: {
+          "Content-type": "application/json; charset=UTF-8",
+        },
+      })
+        .then((response) => response.json())
+        .then((json) => console.log(json));
+    </script>
+  </body>
+</html>
+
+<!-- 
+
+# chapter 18:: http and forms
+
+# a response 
+
+# status line
+HTTP/1.1 200 OK
+
+# headers
+Content-Length: 87320
+Content-Type: text/html
+Last-Modified: Fri, 13 Oct 2023 10:05:41 GMT
+# a blank line
+# then, response body
+<!doctype html>
+... the rest of the document
+
+
+#======= status codes 
+The book highlights these groups:
+
+2xx: the request succeeded.
+4xx: there was a client-side problem with the request.
+5xx: the server encountered an error while handling the request.
+
+#========== submit form with post
+
+<form method="POST" action="example/message.html">
+
+POST /example/message.html HTTP/1.1
+Content-Length: 24
+Content-Type: application/x-www-form-urlencoded
+
+name=Jean&message=Yes%3F
+
+#compare get with post
+
+GET:
+  /example/message.html?name=Jean&message=Yes%3F
+
+POST:
+  /example/message.html
+
+  Body:
+  name=Jean&message=Yes%3F
+
+#==================
+
+HTTP error response:
+  Server responded → fetch can resolve
+  Check response.status
+
+Network failure:
+  No usable response → fetch can reject
+
+#==================
+
+# cross origin request
+
+More precisely, the browser’s same-origin policy considers the combination of:
+
+Scheme, such as https.
+Host.
+Port.
+A difference in any of these can make two URLs different origins.
+
+#server can set this response header, to allow all origins
+Access-Control-Allow-Origin: *
+
+#==================
+
+#rpc
+
+A remote procedure call, or RPC, treats communication like calling a function that runs on another machine.
+
+Client asks:
+  Run addUser with these arguments.
+
+Server responds:
+  Here is the returned value.
+
+#==================
+
+resources and HTTP methods
+Another approach models the server around resources and HTTP methods.
+
+Instead of thinking:
+
+text
+Call addUser
+you might create or replace a user resource with:
+
+http
+PUT /users/larry
+The request body can contain a JSON document representing the user.
+
+To retrieve that resource:
+
+http
+GET /users/larry
+The server returns its representation.
+
+#==================
+
+HTTPS uses TLS to protect HTTP communication.
+
+
+
+#==================
+#==================
+#==================
+#==================
+#==================
+
+-->
